@@ -1,6 +1,6 @@
 {
   "id": "oneuli_shorts",
-  "name": "오늘이선녀 · 1인 사주 풀이 쇼츠 (3컷 × 8초, 빠른 말투)",
+  "name": "오늘이선녀 · 1인 사주·관상 풀이 쇼츠 (3컷 × 8초, 빠른 말투)",
   "format": "shorts",
   "cuts": 3,
   "rules": [
@@ -10,15 +10,16 @@
     "오늘이 선녀(고정 — 매번 똑같이): 30대 후반의 평범하고 단정한 한국 여성, 갸름한 얼굴, 자연스러운 쌍꺼풀, 따뜻한 눈빛, 가운데 가르마에 낮게 쪽진 머리와 작은 장식이 달린 금 비녀, 잔꽃무늬가 은은한 자주색(와인색) 비단 저고리에 흰 동정·흰 끝동, 같은 자주색 치마. speaker_en은 매번 'the hanbok fortune teller (Korean woman in her late 30s, soft oval face, natural double eyelids, warm gentle eyes, dark brown hair parted in the middle in a low neat chignon with a gold binyeo hairpin with small dangling ornaments, deep burgundy wine-red silk jacquard jeogori with a subtle floral pattern, white dongjeong collar and white cuffs, matching burgundy skirt)'로 같게.",
     "[연기] 아주 가까운 클로즈업 — 얼굴이 화면 대부분을 채우고, 눈썹·눈빛·입꼬리까지 세밀한 표정 연기. 손짓·몸짓은 크게: 부채를 탁 펼치기, 손바닥을 펴 보이기, 카메라 쪽으로 몸을 기울이기, 손가락으로 짚어 보이기, 놀라 손으로 입 가리기. 3컷의 표정·몸짓·카메라 각도(정면 / 살짝 옆 / 더 가까이)를 서로 다르게.",
     "1컷(후킹): 첫 마디에서 바로 궁금증을 터뜨린다 — 가족 사연 한 줄 또는 '이 띠는 2027년에 ○○ 조심하세요' 같은 말. 인사·설명으로 시작 금지.",
-    "2컷(사주 풀이): 1컷 궁금증을 사주로 풀어 준다 — 오행·일간·띠·대운·궁합 중 하나를 쉬운 말로, '왜 그런지' 이유까지. 작은 반전 하나.",
-    "3컷(마무리): 바로 써먹을 한마디 조언 + '내 사주가 궁금하면 사주자판기에서 확인해 보세요'로 끝낸다.",
-    "사주 설명은 전통 명리학에서 '그렇게 본다'는 관점으로 — '반드시 ~된다', '과학적으로 증명됐다' 같은 단정 금지, 겁주는 표현 금지.",
+    "2컷(사주·관상 풀이): 1컷 궁금증을 사주나 관상으로 풀어 준다 — 오행·일간·띠·대운·궁합, 또는 관상(이마·눈·코·입·귀·턱이 말해 주는 재물·연애·성격) 중 하나를 쉬운 말로, '왜 그런지' 이유까지. 작은 반전 하나.",
+    "3컷(마무리): 바로 써먹을 한마디 조언 + '내 사주가 궁금하면 사주자판기에서 확인해 보세요'로 끝낸다. 관상 주제일 때는 '내 관상은 사주자판기에서 사진 한 장으로 확인해 보세요'로 끝낸다.",
+    "[관상 주제일 때] 오늘이 선녀가 자기 얼굴의 해당 부위(이마·눈썹·눈·코·입술·귀·턱)를 손가락으로 가볍게 짚어 보이며 설명한다. 관상은 전통에서 '그렇게 본다'는 관점으로 — 생김새로 사람을 깎아내리거나 외모를 평가·비하하는 말 금지, '이런 얼굴은 복이 없다'처럼 겁주는 말 금지. 좋은 점을 먼저 말하고, 아쉬운 점은 '이렇게 하면 기운이 살아나요'처럼 보완법으로. visual에 'she lightly points to her own (forehead/eyes/nose/lips/ears/chin) with one finger' 를 넣는다.",
+    "사주·관상 설명은 전통 명리학·관상학에서 '그렇게 본다'는 관점으로 — '반드시 ~된다', '과학적으로 증명됐다' 같은 단정 금지, 겁주는 표현 금지.",
     "숫자는 한글로 풀어 쓴다(예: 이천이십칠 년, 십 년).",
     "실존 인물·실제 사건처럼 쓰지 말 것. 모두 가상의 이야기."
   ],
   "upload": {
-    "description_tail": "내 사주·우리 가족 궁합은 👉 sajujapangi.com",
-    "base_tags": "오늘이선녀,사주자판기,사주,가족사연,감동사연,반전,운세,사주풀이,명리학,오행,궁합,대운,shorts",
+    "description_tail": "내 사주·관상·우리 가족 궁합은 👉 sajujapangi.com",
+    "base_tags": "오늘이선녀,사주자판기,사주,관상,AI관상,관상풀이,가족사연,감동사연,반전,운세,사주풀이,명리학,오행,궁합,대운,shorts",
     "pinned_tail": "띠를 남겨 주시면 오늘이 선녀가 한 줄 운세를 드려요 💬"
   },
   "visual_style": "Bright clean daylight, evenly lit, no dim or moody lighting, no deep shadows; the people are crisp and sharp with good contrast, no glow, no haze, no overexposed background. Tight face close-ups: the face fills most of the frame (forehead to chin about 55-65 percent of the frame height), eyes sharp and in focus with visible catchlights so the emotion can be read in the pupils; the hanbok fortune teller speaks alone to the camera with detailed facial expressions and big expressive hand gestures; story characters appear one at a time. Korean weekend TV drama look (not a cinematic movie look): character-focused framing — two-shots of people talking, over-the-shoulder shots, reaction close-ups, food close-ups; even soft daylight, natural colors. Characters always look neat and well-groomed with clean tidy clothes and clean faces, even in old-days or poor settings (the place may be old, the people are tidy). bright exposure and high-key lighting, plenty of soft daylight, clear and vivid but natural colors, no dark or gloomy look. The setting, buildings, rooms, props and clothes must match the story's era and place exactly as described in the scene (e.g. an old shabby thatched-roof tavern in the mountains stays humble and old-fashioned; a modern apartment stays modern) — brightness only, never make places richer or more modern than described. vertical 9:16, single scene in one frame (no collage, no panels, no split screen), no text, no subtitles, no watermark",
@@ -73,9 +74,34 @@
       "계절·절기",
       "입춘·동지 같은 절기에 운이 바뀌는 이유",
       "이번 절기에 할 일로 끝남"
+    ],
+    [
+      "관상 · 재물",
+      "재물이 모이는 코·이마·귓불 — 얼굴에 드러나는 재물복",
+      "'거울 한번 보세요'로 끝남"
+    ],
+    [
+      "관상 · 연애",
+      "눈매·입술·눈 밑(누당)으로 보는 연애 스타일과 인연",
+      "따뜻한 조언으로 끝남"
+    ],
+    [
+      "관상 · 성격",
+      "이마·눈썹·턱 모양으로 보는 숨은 성격",
+      "'혹시 내 얘기?' 싶게 끝남"
+    ],
+    [
+      "관상+사주",
+      "사주는 타고난 흐름, 관상은 지금 얼굴에 드러난 기운 — 둘을 같이 보면 다른 점",
+      "'내 얼굴은 어떤 기운일까?' 궁금하게 끝남"
+    ],
+    [
+      "관상 · 개운법",
+      "표정·눈빛·웃는 입꼬리로 관상이 바뀐다는 옛말",
+      "오늘 당장 해 볼 표정 습관 하나로 끝남"
     ]
   ],
-  "topic_note": "[이 채널 주제 — 우선 적용] 오늘이 선녀 한 사람이 24초 안에 빠르게 들려주는 '사주 정보' 주제로 만든다. 아래 '겹치지 않게'의 주인공 관계·장소 규칙은 사연 주제일 때만 적용. title은 첫 마디로 바로 쓸 수 있게 궁금증이 생기는 말로, twist는 '사주로 보니 이유가 이것'인 한 줄, ending은 마지막 조언 한 줄.",
+  "topic_note": "[이 채널 주제 — 우선 적용] 오늘이 선녀 한 사람이 24초 안에 빠르게 들려주는 '사주·관상 정보' 주제로 만든다. 아래 '겹치지 않게'의 주인공 관계·장소 규칙은 사연 주제일 때만 적용. title은 첫 마디로 바로 쓸 수 있게 궁금증이 생기는 말로, twist는 '사주(또는 관상)로 보니 이유가 이것'인 한 줄, ending은 마지막 조언 한 줄.",
   "talk_speed": 1.15,
   "ref_image": "oneuli_ref.png"
 }
