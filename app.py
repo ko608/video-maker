@@ -89,6 +89,21 @@ def show_small(box, path, caption=None):
     box.image(_small(str(path), path.stat().st_mtime), caption=caption, width="stretch")
 
 
+def safe_unlink(where, f):
+    """파일 지우기 — 다른 프로그램(동영상 플레이어·탐색기 미리보기)이 열고 있으면 윈도우가 막으므로 알기 쉽게 알려 줌"""
+    try:
+        Path(f).unlink()
+        return True
+    except FileNotFoundError:
+        return True
+    except PermissionError:
+        where.error(f"'{Path(f).name}' 파일을 다른 프로그램이 열고 있어서 못 지웠어요. 그 영상을 연 플레이어·탐색기 미리보기를 닫고 다시 눌러 주세요.")
+        return False
+    except Exception as e:
+        where.error(f"못 지웠어요: {e}")
+        return False
+
+
 def new_upload(key, up):
     """같은 파일을 화면이 바뀔 때마다 다시 저장하지 않게"""
     if up is None:
@@ -789,7 +804,8 @@ if page == "② 재료 만들기":
             if pick and st.button(f"🗑 컷 {pick} 재료 지우기", type="primary"):
                 for no in pick:
                     for old_f in list((p / "재료").glob(f"{no:02d}.*")) + list((p / "재료").glob(f"{no:02d}_[bc].*")):
-                        old_f.unlink()
+                        safe_unlink(st, old_f)
+                    st.session_state.pop(f"_up_{p.name}_{no}", None)
                     if also_still:
                         for old_f in (p / "재료").glob(f"{no:02d}_첫장면.*"):
                             old_f.unlink()
@@ -1189,7 +1205,8 @@ if page == "② 재료 만들기":
             up = m.file_uploader("플로우에서 받은 파일 올리기", type=["png", "jpg", "jpeg", "webp", "mp4", "mov"], key=f"up{no}")
             if new_upload(f"{p.name}_{no}", up):
                 for old in (p / "재료").glob(f"{no:02d}.*"):
-                    old.unlink()
+                    if not safe_unlink(m, old):
+                        st.session_state.pop(f"_up_{p.name}_{no}", None)
                 ext = Path(up.name).suffix.lower()
                 (p / "재료" / f"{no:02d}{ext}").write_bytes(up.getbuffer())
                 f = cut_file(p, no)
@@ -1197,18 +1214,37 @@ if page == "② 재료 만들기":
                 if f.suffix.lower() in (".mp4", ".mov"):
                     r.success(f"🎬 영상 있음 ({f.name})")
                     if r.checkbox("▶ 재생해 보기", key=f"play{no}"):
-                        r.video(str(f))
+                        r.video(f.read_bytes())
                 else:
                     show_small(r, f)
+                # 잘못 들어간 재료: 지우기 / 다른 컷으로 옮기기 (대사 컷·그림 컷 모두)
+                if c["kind"] != "image" and r.button(f"🗑 컷 {no} 영상 지우기", key=f"delv{no}"):
+                    if safe_unlink(r, f):
+                        st.session_state.pop(f"_up_{p.name}_{no}", None); st.rerun()
+                _others = [int(x["no"]) for x in data["cuts"] if int(x["no"]) != no]
+                mv1, mv2 = r.columns([2, 1])
+                _to = mv1.selectbox("잘못 들어갔으면 → 옮길 컷", ["옮기지 않음"] + _others, key=f"mvto{no}", label_visibility="collapsed")
+                if _to != "옮기지 않음" and mv2.button("옮기기", key=f"mvgo{no}"):
+                    ok_ = True
+                    for old_ in (p / "재료").glob(f"{int(_to):02d}.*"):
+                        ok_ = ok_ and safe_unlink(r, old_)
+                    if ok_:
+                        try:
+                            f.rename(p / "재료" / f"{int(_to):02d}{f.suffix.lower()}")
+                            st.session_state.pop(f"_up_{p.name}_{no}", None); st.session_state.pop(f"_up_{p.name}_{_to}", None)
+                            st.rerun()
+                        except Exception as e_:
+                            r.error(f"옮기지 못했어요: {e_}")
             if c["kind"] == "image":
                 ex = extra_files(p, no)
                 r.caption(f"추가 화면 {len(ex)}/2장 (있으면 5~6초마다 번갈아 보여 줘요)")
                 for e_ in ex:
                     show_small(r, e_)
                     if r.button(f"🗑 {e_.stem} 지우기", key=f"delx_{e_.stem}"):
-                        e_.unlink(); st.rerun()
-                if r.button(f"🗑 컷 {no} 재료 지우기", key=f"del{no}"):
-                    f.unlink(); st.session_state.pop(f"_up_{p.name}_{no}", None); st.rerun()
+                        if safe_unlink(r, e_): st.rerun()
+                if f and r.button(f"🗑 컷 {no} 재료 지우기", key=f"del{no}"):
+                    if safe_unlink(r, f):
+                        st.session_state.pop(f"_up_{p.name}_{no}", None); st.rerun()
             else:
                 still = p / "재료" / f"{no:02d}_첫장면.png"
                 if c["kind"] == "video" and still.exists():
