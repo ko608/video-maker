@@ -236,6 +236,18 @@ def extra_files(p, no):
     return out
 
 
+def lock_ctx(data, video=False):
+    """장면마다 인물 목소리·배경·열쇠 물건이 바뀌지 않게 매 컷 문구에 똑같이 붙이는 고정 설명"""
+    out = []
+    if (data.get("setting") or "").strip():
+        out.append(f"SETTING (the same place in every scene unless this scene clearly says otherwise; same room, same furniture, same light): {data['setting'].strip()}.")
+    if (data.get("props") or "").strip():
+        out.append(f"KEY PROP (must look exactly identical in every scene — same shape, color, size, cracks): {data['props'].strip()}.")
+    if video and (data.get("voices") or "").strip():
+        out.append(f"VOICES (each person keeps exactly this same voice in every clip; never change a person's voice, age or accent): {data['voices'].strip()}.")
+    return " ".join(out)
+
+
 def video_frames(p):
     """대사 영상(mp4)에서 썸네일용 장면 한 장씩 뽑기 (영상 40% 지점, 이미 뽑았으면 다시 안 뽑음)"""
     import subprocess
@@ -616,7 +628,7 @@ if page == "② 재료 만들기":
                         target = p / "재료" / (f"{no:02d}.png" if not tag else f"{no:02d}_{tag}.png")
                         if (not tag and cut_file(p, no)) or (tag and list((p / "재료").glob(f"{no:02d}_{tag}.*"))):
                             continue
-                        base = (f"Scene {no}: {vis}. Style: {style}. Characters: {data.get('characters','')}. "
+                        base = (f"Scene {no}: {vis}. Style: {style}. Characters: {data.get('characters','')}. {lock_ctx(data)} "
                                 "Ordinary everyday Korean people with average, natural faces, light natural makeup, "
                                 "tidy look. ONE single scene in one frame — no collage, no panels, no split screen, no comic layout. "
                                 "The reference image is ONLY for faces, hair and clothing colors: do NOT copy its pose, line-up, full-body framing or plain background; "
@@ -634,7 +646,7 @@ if page == "② 재료 만들기":
                 no = int(c["no"])
                 if cut_file(p, no) or c["kind"] == "image":
                     continue
-                base = (f"Scene {no}: {c['visual']}. Style: {style}. Characters: {data.get('characters','')}. "
+                base = (f"Scene {no}: {c['visual']}. Style: {style}. Characters: {data.get('characters','')}. {lock_ctx(data)} "
                         "Ordinary everyday Korean people with average, natural faces, light natural makeup, "
                         "tidy look. ONE single scene in one frame — no collage, no panels, no split screen, no comic layout. "
                                 "The reference image is ONLY for faces, hair and clothing colors: do NOT copy its pose, line-up, full-body framing or plain background; "
@@ -663,15 +675,32 @@ if page == "② 재료 만들기":
                                       "Only these two people speak, one after the other, never at the same time; everyone else stays silent. "
                                       if two else "Only this person moves their lips and speaks; every other person stays completely silent with mouth closed. ") +
                                    "Do not add any other lines. "
-                                   f"Scene {no}: {c['visual']}. Characters: {data.get('characters','')}. {style}. "
+                                   f"Scene {no}: {c['visual']}. Characters: {data.get('characters','')}. {lock_ctx(data, video=True)} {style}. "
                                    + ("Over-the-shoulder two-shot, both faces clearly visible and close, " if two else "Tight close-up on the speaker's face (face fills most of the frame, eyes sharp). ")
                                    + "Detailed facial acting: eyebrows, eyes and mouth corners change clearly with each emotion; big expressive gestures (open palms, leaning toward the camera, hand to mouth in surprise, pointing). "
-                                   + "Natural lip sync, no background music, no subtitles, no text on screen.")
+                                   + "Natural lip sync, no background music. ABSOLUTELY NO TEXT: no subtitles, no captions, no Korean or English letters, no signs or labels anywhere in the frame.")
                         ai.make_video(dict(cfg, video_seconds=ai.video_seconds_for(c.get("line"))), soften(vprompt), p / "재료" / f"{no:02d}.mp4", first_frame=still, aspect=aspect, log=log)
                 except Exception as e:
                     log(f"컷 {no} 실패: {e}")
             log("끝! 아래에서 확인하세요.")
         st.divider()
+
+        # ---- 컷마다 목소리·배경·물건이 바뀌지 않게 고정 설명 ----
+        with st.expander("🔒 목소리·배경·열쇠 물건 고정 (장면이 자연스럽게 이어지게)", expanded=not (data.get("voices") or data.get("setting"))):
+            st.caption("여기 적힌 설명이 모든 그림·대사 영상 문구에 똑같이 붙어요. 컷마다 목소리가 바뀌거나, 방이 달라지거나, 물건 모양이 바뀌는 걸 막아 줘요.")
+            lv = st.text_area("인물별 목소리 (영어)", data.get("voices", ""), height=90, key="lock_voices")
+            ls = st.text_area("고정 배경 — 장소 1~2곳 (영어)", data.get("setting", ""), height=70, key="lock_setting")
+            lp = st.text_area("열쇠 물건 (영어, 없으면 빈칸)", data.get("props", ""), height=60, key="lock_props")
+            lc1, lc2 = st.columns(2)
+            if lc1.button("💾 고정 설명 저장", key="lock_save"):
+                data.update(voices=lv.strip(), setting=ls.strip(), props=lp.strip()); save_script(p, data); st.success("저장했어요."); st.rerun()
+            if lc2.button("✨ 대본 보고 자동으로 채우기 (몇 원)", key="lock_fill"):
+                try:
+                    with st.spinner("대본 읽고 고정 설명 쓰는 중…"):
+                        ai.fill_locks(cfg, data)
+                    save_script(p, data); st.success("채웠어요. 필요하면 고쳐서 저장하세요."); st.rerun()
+                except Exception as e:
+                    st.error(f"오류: {e}")
 
         # ---- 플로우(무료) 한 번에: 전체 문구 + 한꺼번에 올리기 ----
         short_ = [int(c["no"]) for c in data["cuts"] if c["kind"] == "video" and 0 < len(ai.full_line(c)) < ai.SHORT_LINE]
@@ -794,7 +823,8 @@ if page == "② 재료 만들기":
                      f"공통: {common}", ""]
         vid_lines = ["아래 대사 영상들을 차례로 만들어 줘. 각 영상 이름은 줄 맨 앞 [ ] 안의 이름 그대로(예: v01). "
                      "모든 인물은 지어낸 평범한 일반인(유명인·연예인·실존 인물 아님, 누구와도 닮지 않은 얼굴). "
-                     f"{ratio_ko}, 영상 길이는 번호마다 적힌 초, 말하는 사람 얼굴을 가깝게(눈동자까지), 다른 사람은 말하지 않음, 밝게, 자막 없이.", ""]
+                     f"{ratio_ko}, 영상 길이는 번호마다 적힌 초, 말하는 사람 얼굴을 가깝게(눈동자까지), 다른 사람은 말하지 않음, 밝게, 자막·글자 절대 없이.",
+                     *( [f"【모든 영상에 똑같이 — 목소리·배경·물건이 바뀌면 안 됨】 {lock_ctx(data, video=True)}"] if lock_ctx(data, video=True) else [] ), ""]
         only_missing = st.checkbox("그림이 아직 없는 컷만 문구에 넣기 (늘린 새 장면만 만들 때)",
                                    value=any(c.get("new") for c in data["cuts"]), key="flow_only_missing")
         # 새 프로젝트(아직 그림 없음)는 그림 번호를 c01, c02, c03 … 차례대로 매김 (플로우가 번호를 당겨 붙여도 맞게)
@@ -809,7 +839,7 @@ if page == "② 재료 만들기":
             if c["kind"] == "video":
                 vid_lines.append(f"[v{int(c['no']):02d}] 8초 영상, {c.get('speaker_en') or c.get('speaker','')} 말함: \"{c['line']}\""
                                  + (f" → 이어서 {c.get('speaker2_en') or c.get('speaker2','상대')} 대답: \"{c['line2']}\"" if (c.get('line2') or '').strip() else "")
-                                 + f" / 장면: {c['visual']}")
+                                 + f" / 장면: {c['visual']}" + " / 글자·자막 절대 넣지 말 것")
             else:
                 tagf = (lambda sl_: f"c{seq_no(data, sl_):02d}") if seqm else (lambda sl_: f"c{int(str(sl_).split('-')[0]):02d}" + (f"-{str(sl_).split('-')[1]}" if "-" in str(sl_) else ""))
                 lines_all.append(f"[{tagf(int(c['no']))}] 장면(일렬 전신 금지): {c['visual']}")
@@ -819,6 +849,8 @@ if page == "② 재료 만들기":
         lines_all = [soften(x) for x in lines_all]
         head_ = [x for x in lines_all if not x.startswith("[")]
         body_ = [x for x in lines_all if x.startswith("[")]
+        if lock_ctx(data):
+            head_.insert(2, "【고정 배경·물건 — 모든 그림에 똑같이】 " + lock_ctx(data))
         head_.insert(2, "【같은 이야기·같은 인물】 모든 그림은 한 이야기의 장면이에요. 줄에 따로 적혀 있지 않으면 시대·장소는 이야기 배경 그대로(현대 이야기에 한복·옛날 부엌 금지), "
                         "인물은 위 등장인물의 얼굴·머리·옷 색 그대로 — 처음 보는 새 얼굴 금지. 간판·글자·로고 금지. 한 장에 한 장면(두 칸으로 나뉜 그림 금지).")
         CH_ = 8

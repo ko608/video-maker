@@ -217,6 +217,9 @@ SCRIPT_PROMPT = """당신은 조회수가 잘 나오는 한국 유튜브 스토�
  "thumbnail": ["윗줄 10자 이내(흰 글씨, 상황)", "핵심 8자 이내(노란 큰 글씨, 반전·비밀)", ""],
  "music_mood": "배경음악 분위기 한 줄",
  "characters": "등장인물 외모 설명(영어, 모든 장면에서 같은 사람으로 보이게): 나이·머리·옷 — 실제 나이보다 5~10살 젊어 보이게, 단정하고 깨끗한 옷 — 옷은 인물마다 서로 겹치지 않는 또렷하고 선명한 한 가지 대표 색(예: 엄마 진분홍 카디건, 아들 쨍한 파란 셔츠, 며느리 노란 니트, 사장님 초록 앞치마; 회색·베이지·검정 같은 흐린 색 금지)을 정해 끝까지 같은 옷",
+ "voices": "인물별 고정 목소리(영어, 대사 영상마다 똑같이 붙여서 같은 목소리가 나게): 사람마다 나이·높낮이·빠르기·말투 — 예) the mother-in-law: calm, low-pitched, slightly husky voice of a woman in her late 60s, slow and warm; the daughter-in-law: soft mid-pitched voice of a woman in her 30s, gentle and polite",
+ "setting": "고정 배경(영어, 이야기 전체 장소는 1~2곳만 — 장면마다 다른 방·다른 집으로 바뀌지 않게): 예) the same bright modern hanok-style living room with paper lattice sliding doors, a long low wooden table, warm daylight",
+ "props": "이야기의 열쇠 물건(영어, 장면마다 모양·색·크기가 똑같이 보이게 아주 구체적으로; 없으면 빈칸): 예) an old palm-sized off-white ceramic rice bowl with one dark crack line on the rim and faint brown stains",
  "cuts": [
   {{"no": 1, "kind": "video", "line": "대사(따옴표 없이 — 8초 영상, 띄어쓰기 포함 30~42자. 두 사람이 주고받으면 먼저 말하는 사람 몫만)", "speaker": "누가 누구에게", "speaker_en": "English: ONLY the person who speaks + look, e.g. the daughter-in-law (woman in her 30s, ponytail, beige cardigan)", "line2": "(선택) 같은 8초 안에 상대가 받아치는 대사 — 없으면 빈칸. line+line2 합쳐 30~42자", "speaker2": "(line2가 있을 때) 받아치는 사람", "speaker2_en": "(line2가 있을 때) English: the second speaker + look", "narration": "", "visual": "영어 장면 묘사: 말하는 사람 얼굴을 아주 가깝게(얼굴이 화면을 거의 채움, 눈동자까지 또렷), 상대는 뒤에 작고 흐리게"}},
   {{"no": 2, "kind": "image", "line": "", "speaker": "", "narration": "나레이션 90~130자", "visual": "영어: 나레이션 앞부분 내용에 맞는 화면", "shots": ["영어: 나레이션 가운데 내용에 맞는 화면(그 사람의 반응 얼굴 또는 그 순간의 음식·물건)", "영어: 나레이션 끝부분 내용에 맞는 화면"]}}
@@ -259,6 +262,9 @@ LONG_SCRIPT_PROMPT = """당신은 시청자가 20~30분 동안 한 번도 넘기
  "thumbnail": ["윗줄 8자 이내(상황)", "핵심 한마디 6~8자(가장 궁금한 대사·반전)", ""],
  "music_mood": "배경음악 분위기 한 줄",
  "characters": "등장인물 외모 설명(영어, 모든 장면에서 같은 사람으로 보이게): 이름·나이·머리·옷 (실제 나이보다 5~10살 젊어 보이게, 깔끔하고 단정하게, 깨끗한 옷 — 옷은 인물마다 서로 겹치지 않는 또렷하고 선명한 한 가지 대표 색(예: 엄마 진분홍 카디건, 아들 쨍한 파란 셔츠, 며느리 노란 니트, 사장님 초록 앞치마; 회색·베이지·검정 같은 흐린 색 금지)을 정해 끝까지 같은 옷)",
+ "voices": "인물별 고정 목소리(영어, 대사 영상마다 똑같이 붙여서 같은 목소리가 나게): 사람마다 나이·높낮이·빠르기·말투 — 예) the mother-in-law: calm, low-pitched, slightly husky voice of a woman in her late 60s, slow and warm; the daughter-in-law: soft mid-pitched voice of a woman in her 30s, gentle and polite",
+ "setting": "고정 배경(영어, 이야기 전체 장소는 1~2곳만 — 장면마다 다른 방·다른 집으로 바뀌지 않게): 예) the same bright modern hanok-style living room with paper lattice sliding doors, a long low wooden table, warm daylight",
+ "props": "이야기의 열쇠 물건(영어, 장면마다 모양·색·크기가 똑같이 보이게 아주 구체적으로; 없으면 빈칸): 예) an old palm-sized off-white ceramic rice bowl with one dark crack line on the rim and faint brown stains",
  "opening": [
   {{"line": "첫 장면 대사(8초 영상, 30~42자, 갈등이 바로 터지는 말 — 주고받으면 먼저 말하는 사람 몫)", "line2": "(선택) 상대가 받아치는 말", "speaker2": "", "speaker2_en": "", "speaker": "누가 누구에게", "speaker_en": "English: ONLY the person who speaks — role + look, NO name (e.g. the new team leader, man in his 30s, grey suit)", "visual": "영어 드라마 장면: 말하는 사람 얼굴을 아주 가깝게(얼굴이 화면을 거의 채움, 눈동자까지 또렷)"}}
  ],
@@ -526,6 +532,22 @@ def dialog_ko(c):
 SHORT_LINE = 28   # 8초 영상에 이보다 짧으면 빈 시간이 남음
 
 
+def fill_locks(cfg, data):
+    """예전 대본에 없던 고정 설명(인물 목소리·배경·열쇠 물건)을 대본을 보고 채움 — 장면·목소리가 컷마다 바뀌는 것 방지"""
+    brief = {"characters": data.get("characters", ""),
+             "cuts": [{"no": c.get("no"), "speaker": c.get("speaker", ""), "line": c.get("line", ""), "narration": c.get("narration", "")[:80], "visual": c.get("visual", "")[:200]} for c in data.get("cuts", [])]}
+    prompt = ("아래 쇼츠 대본의 모든 영상·그림이 한 편의 드라마처럼 자연스럽게 이어지도록, 컷마다 똑같이 붙일 고정 설명 세 가지를 영어로 써 주세요.\n"
+              "- voices: 말하는 인물마다 목소리(나이, 높낮이, 빠르기, 말투)를 한 줄씩. 사람끼리 확실히 구별되게.\n"
+              "- setting: 이야기 전체 장소를 1~2곳으로 정해 아주 구체적으로(방 구조, 가구, 창, 빛). 장면마다 다른 집처럼 보이면 안 됨.\n"
+              "- props: 이야기의 열쇠 물건이 있으면 모양·색·크기·흠집까지 아주 구체적으로(없으면 빈칸).\n"
+              + json.dumps(brief, ensure_ascii=False) + '\nJSON 하나만: {"voices": "...", "setting": "...", "props": "..."}')
+    out = _json_from(_claude(cfg, prompt, max_tokens=1500))
+    for k in ("voices", "setting", "props"):
+        if isinstance(out.get(k), str):
+            data[k] = out[k].strip()
+    return data
+
+
 def fix_short_lines(cfg, data):
     """짧은 대사를 뜻은 그대로 두고 30~42자로 늘림 (8초 영상에 빈 시간이 안 남게)"""
     short = [c for c in data.get("cuts", []) if c.get("kind") == "video" and 0 < len(full_line(c)) < SHORT_LINE]
@@ -580,6 +602,9 @@ def script_from_text(cfg, channel, title, text):
  "description": "유튜브 설명 3~5줄 (줄바꿈은 \\n)", "tags": "쉼표 구분 태그 15개 안팎", "pinned_comment": "고정 댓글 한 줄",
  "thumbnail": ["윗줄 10자 이내", "핵심 8자 이내", ""], "music_mood": "배경음악 분위기",
  "characters": "등장인물 외모 설명(영어, 실제 나이보다 젊어 보이게, 깔끔하게 — 옷은 인물마다 서로 겹치지 않는 또렷하고 선명한 한 가지 대표 색(예: 엄마 진분홍 카디건, 아들 쨍한 파란 셔츠, 며느리 노란 니트, 사장님 초록 앞치마; 회색·베이지·검정 같은 흐린 색 금지)을 정해 끝까지 같은 옷)",
+ "voices": "인물별 고정 목소리(영어, 대사 영상마다 똑같이 붙여서 같은 목소리가 나게): 사람마다 나이·높낮이·빠르기·말투 — 예) the mother-in-law: calm, low-pitched, slightly husky voice of a woman in her late 60s, slow and warm; the daughter-in-law: soft mid-pitched voice of a woman in her 30s, gentle and polite",
+ "setting": "고정 배경(영어, 이야기 전체 장소는 1~2곳만 — 장면마다 다른 방·다른 집으로 바뀌지 않게): 예) the same bright modern hanok-style living room with paper lattice sliding doors, a long low wooden table, warm daylight",
+ "props": "이야기의 열쇠 물건(영어, 장면마다 모양·색·크기가 똑같이 보이게 아주 구체적으로; 없으면 빈칸): 예) an old palm-sized off-white ceramic rice bowl with one dark crack line on the rim and faint brown stains",
  "cuts": [
   {{"no": 1, "kind": "video", "line": "대본의 대사 그대로", "speaker": "누가 누구에게", "speaker_en": "English: the speaker + look", "narration": "", "visual": "영어 장면"}},
   {{"no": 2, "kind": "image", "line": "", "speaker": "", "narration": "대본의 나레이션 그대로", "visual": "영어 장면", "shots": ["영어", "영어"]}}
