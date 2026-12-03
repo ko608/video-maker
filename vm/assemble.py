@@ -103,8 +103,14 @@ def split_chunks(text, limit=13):
 
 
 def subtitle_png(text, out_path, cfg):
-    size = int(cfg.get("subtitle_size", 76))
-    font = ImageFont.truetype(cfg["font_path"], size) if cfg.get("font_path") else ImageFont.load_default()
+    size = int(cfg.get("subtitle_size", 92))
+    font = None
+    for fp in [cfg.get("font_path"), str(Path(__file__).resolve().parent.parent / "fonts" / "NotoSansKR-Black-subset.otf")]:
+        try:
+            font = ImageFont.truetype(fp, size); break
+        except Exception:
+            pass
+    font = font or ImageFont.load_default(size=size)
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     stroke = max(4, size // 12)

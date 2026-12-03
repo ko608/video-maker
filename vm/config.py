@@ -17,7 +17,8 @@ def _default_font():
               "/System/Library/Fonts/AppleSDGothicNeo.ttc"]:
         if os.path.exists(f):
             return f
-    return ""
+    bundled = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "fonts", "NotoSansKR-Black-subset.otf")
+    return bundled if os.path.exists(bundled) else ""
 
 DEFAULTS = {
     "google_api_key": "",
@@ -32,7 +33,7 @@ DEFAULTS = {
     "tts_style": "차분하지만 긴장감 있는 40대 한국 여성 내레이터처럼, 또박또박 자연스럽게 읽어 주세요",
     "font_path": _default_font(),
     "music_volume": 0.35,   # 배경음악 음량 (0~1). 나레이션이 나올 땐 자동으로 더 작아집니다
-    "subtitle_size": 76,
+    "subtitle_size": 92,
     "subtitle_y": 0.62,     # 자막 높이 (0=맨 위, 1=맨 아래). 쇼츠는 화면 중간보다 조금 아래(아래 1/3은 유튜브 글에 가려져서 0.66 넘지 않게)
     "video_seconds": 8,
     "image_size": "2K",
@@ -55,6 +56,11 @@ def load():
         data["subtitle_y"] = 0.62
     if data.get("brighten") == 5 and not data.get("_brighten_v2"):   # 예전 기본값 5 → 2 (너무 뿌옇게 나와서)
         data["brighten"] = 2
+    if int(data.get("subtitle_size", 92)) < 92 and not data.get("_subsize_v2"):   # 자막이 작다고 해서 76 → 92
+        data["subtitle_size"] = 92
+    data["_subsize_v2"] = True
+    if not data.get("font_path") or not os.path.exists(str(data["font_path"])):   # 다른 컴퓨터로 옮겨 글꼴 경로가 없으면 → 기본 굵은 한글 글꼴
+        data["font_path"] = _default_font()
     return data
 
 def save(data):

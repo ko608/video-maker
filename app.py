@@ -1436,7 +1436,7 @@ if page == "③ 완성 영상":
                     assemble.FPS = 30      # 대사 영상이 있으면 부드럽게 30프레임
                 cfg2 = dict(cfg)
                 if fmt == "longform":   # 가로 영상: 자막은 아래쪽, 한 줄 길게
-                    cfg2.update(subtitle_y=0.86, subtitle_size=58, subtitle_chars=24)
+                    cfg2.update(subtitle_y=0.85, subtitle_size=max(74, int(int(cfg.get("subtitle_size", 92)) * 0.82)), subtitle_chars=22)
                 durs = []
                 final = assemble.assemble(p, cuts, cfg2, music=music, log=log, durs=durs)
                 if len(durs) == len(data["cuts"]):   # 장면별 길이 기록 → 나중에 '이탈 분석'에서 몇 번 장면에서 나갔는지 보여 줌
@@ -1658,7 +1658,7 @@ if page == "⚙️ 설정":
                 st.error(f"오류: {e}")
     with st.expander("자막·음악"):
         new["font_path"] = st.text_input("자막 글꼴 파일", cfg["font_path"])
-        new["subtitle_size"] = st.slider("자막 크기", 50, 110, int(cfg["subtitle_size"]))
+        new["subtitle_size"] = st.slider("자막 크기", 60, 130, int(cfg["subtitle_size"]))
         new["subtitle_y"] = st.slider("자막 높이 (0.5=정중앙)", 0.3, 0.8, float(cfg["subtitle_y"]))
         new["music_volume"] = st.slider("배경음악 음량", 0.05, 1.0, float(cfg["music_volume"]))
     if st.button("💾 설정 저장", type="primary"):
