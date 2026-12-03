@@ -26,9 +26,9 @@ def _claude(cfg, prompt, max_tokens=8000):
         r = c.messages.create(model=cfg["claude_model"], max_tokens=max_tokens,
                               messages=[{"role": "user", "content": prompt}])
     text = "".join(getattr(b, "text", "") for b in r.content if getattr(b, "type", "") == "text").strip()
-    if (not text or "{" not in text) and getattr(r, "stop_reason", "") == "max_tokens" and max_tokens < 32000:
-        # 생각하느라 글자 수를 다 써서 답이 비었거나 잘림 → 넉넉하게 다시
-        return _claude(cfg, prompt, max_tokens=16000 if max_tokens < 16000 else 32000)
+    if getattr(r, "stop_reason", "") == "max_tokens" and max_tokens < 64000:
+        # 답이 중간에 잘림(새 모델은 먼저 '생각'하느라 글자 수를 많이 씀) → 잘린 채 쓰면 롱폼 본문(그림 컷)이 통째로 빠지므로 넉넉하게 다시
+        return _claude(cfg, prompt, max_tokens=min(64000, max(16000, max_tokens * 2)))
     if not text:
         raise RuntimeError("Claude가 빈 답을 보냈어요. 잠시 뒤 다시 눌러 주세요.")
     return text
@@ -292,6 +292,10 @@ def _write_long(cfg, channel, analysis, topic, ref_rule=None):
         analysis=analysis or "(분석 없음)", topic=topic or "(자유 주제)",
         ncuts=channel["cuts"], nchap=channel.get("chapters", 5), nopen=int(channel.get("opening_videos", 3)))
     data = _json_from(_claude(cfg, prompt, max_tokens=min(64000, int(channel['cuts']) * 450 + 3000)))
+    if not data.get("chapters"):   # 본문(그림 컷)이 빠지고 첫 대사 영상만 온 경우 — 한 번 더
+        data = _json_from(_claude(cfg, prompt + "\n\n(중요: opening 뒤에 chapters와 그 안의 그림 컷(cuts)까지 끝까지 완성해서, 설명 없이 JSON 하나만 출력하세요.)", max_tokens=64000))
+    if not data.get("chapters"):
+        raise RuntimeError("이야기 본문(그림 컷)을 받지 못했어요. 잠시 뒤 다시 눌러 주세요.")
     # ---- 길이 맞추기: 목표 분량보다 짧으면 장마다 늘려 쓰기 (동시에 여러 장) ----
     minutes = float(channel.get("minutes") or channel["cuts"] * 28 / 60)
     target_chars = int(minutes * 60 * 6.5)          # 나레이션 1초 ≈ 6.5자(띄어쓰기 포함)
@@ -614,6 +618,11 @@ def script_from_text(cfg, channel, title, text):
   {{"no": 2, "kind": "image", "line": "", "speaker": "", "narration": "대본의 나레이션 그대로", "visual": "영어 장면", "shots": ["영어", "영어"]}}
  ]}}"""
     data = _json_from(_claude(cfg, prompt, max_tokens=min(64000, 4000 + len(text) * 6)))
+    # 나레이션이 있는 대본인데 그림 컷이 하나도 없거나 컷이 너무 적으면(답이 잘림) 한 번 더
+    if len(text) > 600 and (not any(c.get("kind") == "image" for c in data.get("cuts", [])) or len(data.get("cuts", [])) < 4):
+        data2 = _json_from(_claude(cfg, prompt + "\n\n(중요: 대본 끝까지 빠짐없이 — 나레이션은 kind \"image\" 컷으로 — 모든 컷을 완성해서, 설명 없이 JSON 하나만 출력하세요.)", max_tokens=64000))
+        if len(data2.get("cuts", [])) > len(data.get("cuts", [])):
+            data = data2
     for i, c in enumerate(data.get("cuts", []), 1):
         c["no"] = i
         c.setdefault("line", ""); c.setdefault("narration", ""); c.setdefault("speaker", "")
