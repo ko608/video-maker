@@ -1,73 +1,73 @@
 {
   "id": "moni_market_shorts",
-  "name": "밥상 너머 이야기 · 음식이 열쇠가 되는 사연 쇼츠 (약 50초)",
+  "name": "밥상 너머 이야기 · 사람 사는 반전 사연 쇼츠 (약 50초)",
   "format": "shorts",
   "cuts": 6,
   "rules": [
     "6컷 구성: 1·3·5컷은 대사 영상(모두 8초), 2·4·6컷은 이미지 + 나레이션(각 10~14초 분량, 90~130자).",
-    "무대는 '음식이 있는 곳'이면 어디든 — 집 식탁·식당뿐 아니라 시장 좌판, 군대 취사반, 학교 급식실, 회사 회식 자리, 고속도로 휴게소, 기차 안 도시락, 결혼식 뷔페, 장례식장 육개장, 편의점 야간 계산대, 배달 오토바이, 김장하는 마당, 1970~80년대 골목, 조선시대 주막까지. 최근 영상과 같은 장소(특히 동네 식당·집 식탁)가 연속되지 않게.",
-    "이야기 종류를 넓게 — 감동만 하지 말고 사이다 응징, 반전 스릴러(사기·보이스피싱을 음식으로 눈치챔), 미스터리(매일 남기는 쪽지·빈자리), 코미디(요리 대참사), 시대극(옛날 도시락·주막), 첫사랑 재회, 돈·유산 갈등, 직장 갑질 사이다, 무시당한 사람의 성공 역전, 살림 지혜 반전 중에서 고른다. '오해했는데 알고 보니 착한 사연' 틀은 다섯 편에 한 편 이하.",
-    "1컷 첫 마디에서 갈등이 바로 터져야 한다 (예: '이걸 지금 음식이라고 내온 거야?'). 설명으로 시작 금지.",
+    "무대는 사람 사는 곳 어디든 — 집 거실·안방, 병원 복도, 회사 사무실, 학교, 아파트 엘리베이터·주차장, 버스·택시 안, 시장, 결혼식장, 장례식장, 공원 벤치, 은행 창구, 동네 미용실, 1970~80년대 골목, 조선시대 마을까지. 음식·식당·밥상은 이야기 소재로 쓰지 않는다(제목·대사·나레이션에 '밥·식당·음식·요리·국밥' 같은 말 금지, 채널 이름의 '밥상'만 예외). 최근 영상과 같은 장소가 연속되지 않게.",
+    "이야기 종류를 넓게 — 감동만 하지 말고 사이다 응징, 반전 스릴러(사기·보이스피싱을 눈치챔), 미스터리(매일 남기는 쪽지·빈자리), 코미디(대참사), 시대극(옛날 골목·마을), 첫사랑 재회, 돈·유산 갈등, 직장 갑질 사이다, 무시당한 사람의 성공 역전, 살림 지혜 반전 중에서 고른다. '오해했는데 알고 보니 착한 사연' 틀은 다섯 편에 한 편 이하.",
+    "1컷 첫 마디에서 갈등이 바로 터져야 한다 (예: '이 봉투, 지금 나한테 던진 거예요?'). 설명으로 시작 금지.",
     "10초마다 다음이 궁금해지게 — 매 컷 끝에 작은 의문이나 반전. 뻔한 흐름 금지.",
     "4컷에서 반전: 숨은 진실(사연·정체·과거)이 드러나 상황이 뒤집힌다. 진상 이야기는 통쾌하게, 감동 이야기는 눈물 나게.",
-    "음식 하나가 이야기의 열쇠가 되게 한다 (그 음식에 얽힌 추억·비밀·이유). 음식 클로즈업 장면을 넣는다.",
+    "눈에 보이는 물건 하나가 이야기의 열쇠가 되게 한다 (봉투·낡은 사진·반지·편지·통장·열쇠·목도리·구두처럼 그 물건에 얽힌 추억·비밀·이유). 그 물건 클로즈업 장면을 넣는다.",
     "6컷 나레이션 마지막 문장은 '밥상 너머 이야기에서 또 만나요.' 형식.",
     "대사 영상은 모두 8초 — 대사는 띄어쓰기 포함 30~42자로 넉넉히(빈 시간 없게). 한 사람이 말해도 되고, 두 사람이 주고받아도 된다(그때는 line=먼저 말하는 사람, line2=받아치는 사람, 둘 합쳐 30~42자)",
     "숫자는 나레이션에서 한글로 풀어 쓴다. 실존 인물·실제 가게·실제 사건처럼 쓰지 말 것. 모두 가상의 이야기.",
     "폭력·욕설 묘사는 하지 않는다. 진상도 말과 태도로만 표현.",
-    "[우리 채널 성적 기준] 잘된 영상의 공통점: 눈에 보이는 이상한 물건·행동이 첫 장면에 나옴(봉투가 두 개, 포크 두 개), 길이 1분 이내. 1분 넘는 영상·'~의 진실/사연/속사정' 제목은 조회수가 반 이하였다.",
-    "[피할 소재] 친구끼리 밥값 떠넘기기·한 입만 진상처럼 가볍고 얄미운 이야기, 탐정식 비밀 추리(레시피 범인, 40년 만의 형, 회장 차)는 조회수가 낮았다.",
-    "제목은 '눈에 보이는 이상한 물건·행동 + 왜?' 또는 짧은 대사 인용 — 예: 김치찌개 하나 시켰는데 봉투가 두 개 왔다 / 매주 금요일, 혼자 온 학생은 왜 포크를 두 개 달라고 했을까? 제목에 '진실·사연·속사정·결말·정체'는 쓰지 말 것.",
+    "[피할 소재] 친구끼리 돈 떠넘기기처럼 가볍고 얄미운 이야기, 탐정식 비밀 추리(40년 만의 형, 회장 차)는 조회수가 낮았다.",
+    "제목은 '눈에 보이는 이상한 물건·행동 + 왜?' 또는 짧은 대사 인용 — 예: 시어머니가 매달 보내는 봉투가 왜 두 개였을까? / 매주 금요일, 그 학생은 왜 우산을 두 개 들고 왔을까? 제목에 '진실·사연·속사정·결말·정체'는 쓰지 말 것.",
+    "장면은 인물 둘의 얼굴과 표정이 크게 보이는 가까운 구도로 — 시어머니와 며느리, 엄마와 자식, 사장과 직원처럼 마주 보는 두 사람.",
     "장면은 인물 둘의 얼굴과 표정이 크게 보이는 가까운 구도로 — 손님과 사장, 엄마와 자식처럼 마주 보는 두 사람.",
     "길이는 50초 안팎, 1분을 넘기지 않는다. 마지막 장면이 첫 장면의 그 물건으로 돌아오게 하면 다시 보기가 늘어난다.",
     "6컷 나레이션 끝에서 시청자에게 짧은 질문 하나를 던진다(예: '여러분이라면 그 봉투, 받으셨을까요?') — 그다음 '밥상 너머 이야기에서 또 만나요.'",
     "[자연스럽게 이어지기] 한 편 안에서 장소는 1~2곳만(setting에 적은 곳). 컷과 컷은 같은 시간·같은 자리에서 바로 이어지게 — 앞 컷에서 손에 든 물건, 앉은 자리, 옷이 다음 컷에도 그대로. 열쇠 물건은 props에 적은 모양 그대로 매 컷 같은 물건."
   ],
   "upload": {
-    "description_tail": "밥상 위에서 벌어진 가족·식당 이야기, 밥상 너머 이야기 구독으로 만나 보세요 🍚",
-    "base_tags": "밥상너머이야기,감동사연,가족사연,식당사연,진상손님,갈등,반전,사연,썰,shorts",
-    "pinned_tail": "여러분 밥상에서 있었던 이야기도 댓글로 들려주세요 💬"
+    "description_tail": "사람 사는 곳에서 벌어진 가족·이웃 이야기, 밥상 너머 이야기 구독으로 만나 보세요 💬",
+    "base_tags": "밥상너머이야기,감동사연,가족사연,시댁사연,사이다,반전,사연,썰,반전사연,shorts",
+    "pinned_tail": "여러분 곁에서 있었던 이야기도 댓글로 들려주세요 💬"
   },
-  "visual_style": "Bright clean daylight, evenly lit, no dim or moody lighting, no deep shadows; the people are crisp and sharp with good contrast, no glow, no haze, no overexposed background. Tight face close-ups: the face fills most of the frame (forehead to chin about 55-65 percent of the frame height), eyes sharp and in focus with visible catchlights so the emotion can be read in the pupils; when two people talk, show one face large in front and the other smaller and blurred behind. Korean weekend TV drama look (not a cinematic movie look): character-focused framing — two-shots of people talking, over-the-shoulder shots, reaction close-ups, food close-ups; even soft daylight, natural colors. Characters always look neat and well-groomed with clean tidy clothes and clean faces, even in old-days or poor settings (the place may be old, the people are tidy). bright exposure and high-key lighting, plenty of soft daylight, clear and vivid but natural colors, no dark or gloomy look. The setting, buildings, rooms, props and clothes must match the story's era and place exactly as described in the scene (e.g. an old shabby thatched-roof tavern in the mountains stays humble and old-fashioned; a modern apartment stays modern) — brightness only, never make places richer or more modern than described. vertical 9:16, single scene in one frame (no collage, no panels, no split screen), no text, no subtitles, no watermark",
+  "visual_style": "Bright clean daylight, evenly lit, no dim or moody lighting, no deep shadows; the people are crisp and sharp with good contrast, no glow, no haze, no overexposed background. Tight face close-ups: the face fills most of the frame (forehead to chin about 55-65 percent of the frame height), eyes sharp and in focus with visible catchlights so the emotion can be read in the pupils; when two people talk, show one face large in front and the other smaller and blurred behind. Korean weekend TV drama look (not a cinematic movie look): character-focused framing — two-shots of people talking, over-the-shoulder shots, reaction close-ups, close-ups of the key object; even soft daylight, natural colors. Characters always look neat and well-groomed with clean tidy clothes and clean faces, even in old-days or poor settings (the place may be old, the people are tidy). bright exposure and high-key lighting, plenty of soft daylight, clear and vivid but natural colors, no dark or gloomy look. The setting, buildings, rooms, props and clothes must match the story's era and place exactly as described in the scene (e.g. an old shabby thatched-roof tavern in the mountains stays humble and old-fashioned; a modern apartment stays modern) — brightness only, never make places richer or more modern than described. vertical 9:16, single scene in one frame (no collage, no panels, no split screen), no text, no subtitles, no watermark",
   "topic_frames": [
     [
       "사이다 응징",
-      "시댁·직장 갑질을 음식 하나로 되갚음",
+      "시댁·직장 갑질을 물건 하나(녹음기·영수증·편지)로 되갚음",
       "통쾌하게 끝남"
     ],
     [
       "반전 스릴러",
-      "음식에서 이상한 낌새를 챈 사장이 사기·보이스피싱을 막음",
+      "작은 낌새를 챈 사람이 사기·보이스피싱을 막음",
       "긴장 끝에 안도"
     ],
     [
       "미스터리",
-      "매일 같은 자리·같은 메뉴, 남겨진 쪽지의 정체",
+      "매일 같은 자리, 남겨진 쪽지·물건의 정체",
       "소름+찡함"
     ],
     [
       "코미디",
-      "요리 못하는 사람이 큰일을 맡아 벌어진 대참사",
+      "서툰 사람이 큰일을 맡아 벌어진 대참사",
       "웃음으로 끝남"
     ],
     [
       "시대극",
-      "1970~80년대 도시락·연탄불·시장 골목 이야기",
+      "1970~80년대 골목·연탄·공중전화 이야기",
       "그 시절 그리움"
     ],
     [
       "첫사랑·재회",
-      "음식 맛 하나로 수십 년 전 사람을 알아봄",
+      "낡은 물건 하나로 수십 년 전 사람을 알아봄",
       "설렘·여운"
     ],
     [
       "돈·유산 갈등",
-      "제사상·잔칫상 앞에서 터진 형제의 돈 문제",
+      "명절·장례식장에서 터진 형제의 돈 문제",
       "뜻밖의 결론"
     ],
     [
       "성공 역전",
-      "무시당하던 노점·배달원이 판을 뒤집음",
+      "무시당하던 경비원·청소부·택배기사가 판을 뒤집음",
       "통쾌한 역전"
     ],
     [
@@ -76,13 +76,13 @@
       "감탄으로 끝남"
     ],
     [
-      "군대·급식·회식",
-      "여럿이 먹는 자리에서 벌어진 작은 사건",
+      "이웃·아파트",
+      "엘리베이터·층간소음·주차 시비에서 벌어진 반전",
       "웃음 또는 뭉클"
     ],
     [
-      "조선 주막",
-      "옛날 주막에서 음식 하나로 사람을 알아본 주모",
+      "조선 마을",
+      "옛날 마을에서 물건 하나로 사람을 알아본 사연",
       "옛이야기 반전"
     ],
     [
@@ -91,5 +91,5 @@
       "눈물 — 다섯 편에 한 편만"
     ]
   ],
-  "topic_note": "최근 우리 채널은 '식당·가족·오해·감동'만 반복돼 시청자가 같은 영상으로 느낀다. 이번 6개는 장소·관계·감정이 모두 달라야 하고, 식당과 집 식탁은 6개 중 최대 2개."
+  "topic_note": "음식·식당·밥상 이야기는 이제 쓰지 않는다. 이번 6개는 장소·관계·감정이 모두 달라야 하고, 집 안 장면은 6개 중 최대 2개."
 }
