@@ -21,12 +21,16 @@ def _claude(cfg, prompt, max_tokens=8000):
     if max_tokens > 8000:   # 긴 대본(롱폼)은 끊기지 않게 스트리밍으로 받기
         with c.messages.stream(model=cfg["claude_model"], max_tokens=max_tokens,
                                messages=[{"role": "user", "content": prompt}]) as st_:
-            return st_.get_final_text().strip()
-    r = c.messages.create(model=cfg["claude_model"], max_tokens=max_tokens,
-                          messages=[{"role": "user", "content": prompt}])
-    text = "".join(b.text for b in r.content if getattr(b, "type", "") == "text").strip()
-    if (not text or "{" not in text) and getattr(r, "stop_reason", "") == "max_tokens" and max_tokens < 16000:
-        return _claude(cfg, prompt, max_tokens=16000)        # 길이가 모자라 비어 있으면 넉넉하게 다시
+            r = st_.get_final_message()   # get_final_text()는 새 모델이 '생각' 블록만 돌려주면 오류가 나서 직접 꺼냄
+    else:
+        r = c.messages.create(model=cfg["claude_model"], max_tokens=max_tokens,
+                              messages=[{"role": "user", "content": prompt}])
+    text = "".join(getattr(b, "text", "") for b in r.content if getattr(b, "type", "") == "text").strip()
+    if (not text or "{" not in text) and getattr(r, "stop_reason", "") == "max_tokens" and max_tokens < 32000:
+        # 생각하느라 글자 수를 다 써서 답이 비었거나 잘림 → 넉넉하게 다시
+        return _claude(cfg, prompt, max_tokens=16000 if max_tokens < 16000 else 32000)
+    if not text:
+        raise RuntimeError("Claude가 빈 답을 보냈어요. 잠시 뒤 다시 눌러 주세요.")
     return text
 
 
