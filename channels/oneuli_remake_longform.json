@@ -1,0 +1,28 @@
+{
+  "id": "oneuli_remake_longform",
+  "name": "오늘이선녀 · 리메이크 롱폼 (요즘 사연·잘된 영상 따라 만들기, 10~30분)",
+  "format": "longform",
+  "cuts": 30,
+  "chapters": 5,
+  "opening_videos": 3,
+  "rules": [
+    "[리메이크 롱폼] 사극으로 고정하지 않는다. 링크 영상이나 주제·메모에 붙인 원본 이야기를 바탕으로, 그 이야기가 벌어질 법한 시대·무대 그대로(대부분 요즘 한국 — 집·시댁·회사·식당·병원·시장 등) 다시 만든다. 원본 대사를 그대로 베끼지 말고 같은 뜻의 새 문장으로, 인물 이름·직업·소품도 새로.",
+    "오늘이 선녀가 이야기꾼이다: 맨 앞 대사 영상에서 오늘이 선녀가 카메라를 보고 '오늘은 ○○ 사연을 들려드릴게요'처럼 사연을 연다. 본편은 사연 속 인물들의 장면과 나레이션으로 진행하고, 장 사이사이 오늘이 선녀의 짧은 한마디(사주·궁합·띠·대운·관상으로 본 이유)를 나레이션으로 넣는다.",
+    "사주·궁합·띠·대운·관상·이름 중 하나가 이야기의 열쇠나 반전의 이유가 되게 한다 — 전통에서 '그렇게 본다'는 관점으로, 단정·겁주기 금지.",
+    "첫 컷 첫 문장부터 사건이 터진다(배경 설명으로 시작 금지). 30초마다 새 의심·위기·단서, 장 끝은 절벽에서 끊기. 가운데 장에 첫 반전, 마지막 장에 가장 큰 반전과 통쾌하거나 뭉클한 결말.",
+    "마지막 컷: 여운 + '여러분의 사주에는 어떤 때가 숨어 있을까요? 사주자판기에서 확인해 보세요.' + '오늘이선녀였습니다.'",
+    "말투는 요즘 말(사극체 금지). 폭력·잔혹 묘사 금지. 등장인물과 사건은 모두 가상.",
+    "숫자는 한글로 풀어 쓴다. 폭력·잔혹 묘사 금지.",
+    "[출연] 맨 앞 대사 영상(opening)은 오늘이 선녀 혼자 카메라를 보고 이야기를 여는 장면 — 상대역 없이(주고받기 금지). 오늘이 선녀(고정 — 매번 똑같이): 30대 후반의 평범하고 단정한 한국 여성, 갸름한 얼굴, 자연스러운 쌍꺼풀, 따뜻한 눈빛, 가운데 가르마에 낮게 쪽진 머리와 작은 장식이 달린 금 비녀, 잔꽃무늬가 은은한 자주색(와인색) 비단 저고리에 흰 동정·흰 끝동, 같은 자주색 치마. speaker_en은 매번 'the hanbok fortune teller (Korean woman in her late 30s, soft oval face, natural double eyelids, warm gentle eyes, dark brown hair parted in the middle in a low neat chignon with a gold binyeo hairpin with small dangling ornaments, deep burgundy wine-red silk jacquard jeogori with a subtle floral pattern, white dongjeong collar and white cuffs, matching burgundy skirt)'로 같게. 아주 가까운 클로즈업, 눈썹·눈빛·입꼬리까지 세밀한 표정, 손바닥을 펴 보이거나 손가락으로 짚는 큰 손짓(손에는 아무것도 들지 않음).",
+    "[인물 최소화] 사극 속 인물은 이야기 전체에 2~3명으로 줄이고, 한 장면에는 한 사람 위주로 보여 준다.",
+    "[관상 이야기일 때] 관상쟁이가 이마·눈·코·입·귀를 짚으며 읽는 장면을 얼굴 클로즈업으로 보여 준다. 생김새로 사람을 비하하거나 외모를 깎아내리는 말 금지 — '얼굴은 마음 따라 바뀐다'는 옛말처럼 마음가짐과 함께 풀어 준다.",
+    "[오늘이 선녀 고정 — 매 컷·매 영상 똑같이] 배경은 늘 같은 곳(기준 사진이 있으면 그 배경 그대로, 없으면 뒤에 흰 한지 바른 나무 격자창이 있는 밝은 한옥 방) — 컷마다 배경을 바꾸지 말 것. 머리 장식은 낮게 쪽진 머리에 작은 장식이 달린 금 비녀 하나만, 늘 같은 모양(다른 꽃·떨잠·리본 추가 금지). 손에는 아무것도 들지 않는다 — 부채·책·찻잔·붓·카드 등 소품 금지, 빈손으로 손짓만."
+  ],
+  "upload": {
+    "description_tail": "※ 이 영상은 사주·궁합 이야기를 바탕으로 한 창작 드라마이며, 등장인물과 사건은 모두 가상입니다.\n내 사주·궁합·관상은 👉 sajujapangi.com",
+    "base_tags": "오늘이선녀,사주자판기,사주,궁합,대운,띠별운세,관상,사연,반전드라마,가족사연,오디오드라마,창작드라마,운명",
+    "pinned_tail": "여러분 곁에도 이런 인연이 있었나요? 댓글로 들려주세요 🌙"
+  },
+  "visual_style": "Bright clean daylight, evenly lit, no dim or moody lighting, no deep shadows; the people are crisp and sharp with good contrast, no glow, no haze, no overexposed background. Tight face close-ups: the face fills most of the frame (forehead to chin about 55-65 percent of the frame height), eyes sharp and in focus with visible catchlights so the emotion can be read in the pupils; when two people talk, show one face large in front and the other smaller and blurred behind. Korean weekend TV drama look set in the story's own era and place (mostly present-day Korea — homes, offices, shops, hospitals, markets; not a cinematic movie look). Only the hanbok fortune teller wears hanbok; story characters wear clothes that fit the story's era: character-focused framing — two-shots of people talking, over-the-shoulder shots, reaction close-ups, food close-ups; even soft daylight, natural colors. Characters always look neat and well-groomed with clean tidy clothes and clean faces, even in old-days or poor settings (the place may be old, the people are tidy). bright exposure and high-key lighting, plenty of soft daylight, clear and vivid but natural colors, no dark or gloomy look. The setting, buildings, rooms, props and clothes must match the story's era and place exactly as described in the scene — brightness only, never make places richer or more modern than described. horizontal 16:9 wide shot composition, single scene in one frame (no collage, no panels, no split screen), no text, no subtitles, no watermark The hanbok fortune teller always appears exactly the same in every cut: the same background every time (the reference image background if given, otherwise the same bright hanok room with a white hanji-paper wooden lattice window behind her) — never change the background between cuts; the same hair ornament every time (one gold binyeo hairpin with small dangling ornaments in a low chignon — no added flowers, ribbons or other hair accessories); her hands are always empty — she holds nothing (no fan, no book, no teacup, no brush, no cards, no props), only expressive empty-hand gestures.",
+  "ref_image": "oneuli_ref.png"
+}
