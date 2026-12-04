@@ -24,7 +24,7 @@ def set_format(fmt):
     """shorts = 세로 1080x1920, longform = 가로 1920x1080"""
     global W, H, FPS
     W, H = (1920, 1080) if fmt == "longform" else (1080, 1920)
-    FPS = 15 if fmt == "longform" else 30    # 롱폼은 그림만 나와서 15프레임이면 충분 (편집 2배 빠름)
+    FPS = 24 if fmt == "longform" else 30    # 롱폼: 그림이 천천히 움직이므로 24프레임(15면 움직임이 뚝뚝 끊겨 보임)
 
 
 def ffmpeg_exe():
@@ -217,11 +217,20 @@ def build_segment(work: Path, idx, cut, cfg, log=print):
                         f"[fg{j}]scale={W}:-2[fgs{j}];[bgs{j}][fgs{j}]overlay=0:(H-h)/2[b{j}]")
             else:
                 base = f"[{j}:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H}[b{j}]"
-            if motion:   # 확대·축소를 번갈아 (지루하지 않게)
-                zin = j % 2 == 0
-                zexpr = (f"min(1+{0.10 / fr:.6f}*on,1.10)" if zin else f"max(1.10-{0.10 / fr:.6f}*on,1.0)")
-                filt.append(base + f";[b{j}]scale={int(W*1.2)//2*2}:{int(H*1.2)//2*2},"
-                            f"zoompan=z='{zexpr}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s={W}x{H}:fps={FPS},"
+            if motion:   # 켄번스 효과: 확대 / 축소 / 왼→오 / 오→왼 을 컷마다 돌아가며 (2배로 키운 뒤 움직여 떨림 없이 부드럽게)
+                pat = (int(idx) + j) % 4
+                Z = 0.16
+                t_ = f"min(on/{fr},1)"
+                if pat == 0:
+                    zx, xx = f"1+{Z}*{t_}", "iw/2-(iw/zoom/2)"
+                elif pat == 1:
+                    zx, xx = f"{1 + Z}-{Z}*{t_}", "iw/2-(iw/zoom/2)"
+                elif pat == 2:
+                    zx, xx = f"{1 + Z * 0.8}", f"(iw-iw/zoom)*{t_}"
+                else:
+                    zx, xx = f"{1 + Z * 0.8}", f"(iw-iw/zoom)*(1-{t_})"
+                filt.append(base + f";[b{j}]scale={W * 2}:{H * 2},"
+                            f"zoompan=z='{zx}':x='{xx}':y='ih/2-(ih/zoom/2)':d=1:s={W}x{H}:fps={FPS},"
                             f"trim=duration={part:.3f},setpts=PTS-STARTPTS,setsar=1[p{j}]")
             else:
                 filt.append(base + f";[b{j}]fps={FPS},setsar=1[p{j}]")
