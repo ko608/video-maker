@@ -347,6 +347,28 @@ def _write_long(cfg, channel, analysis, topic, ref_rule=None):
     data["cuts"] = cuts
     data.pop("chapters", None)
     data.pop("opening", None)
+    if channel.get("cta", True):
+        add_cta(data)
+    return data
+
+
+CTA_MID = "구독과 좋아요 부탁드려요."
+CTA_END = "구독과 좋아요 부탁드려요."
+
+
+def add_cta(data):
+    """롱폼: 3분의 1 지점(궁금증 걸린 컷 뒤) + 맨 끝에 아주 짧게 '구독과 좋아요' 한 줄. 이미 들어 있으면 그대로."""
+    imgs = [c for c in data.get("cuts", []) if c.get("kind") == "image" and c.get("narration")]
+    if len(imgs) < 6:
+        return data
+    strip = lambda c: c.update(narration=c["narration"].replace(" " + CTA_MID, "").replace(" " + CTA_END, "").rstrip())
+    for c in imgs:
+        strip(c)
+    t = len(imgs) // 3
+    win = imgs[max(1, t - 3):t + 4]
+    hook = next((c for c in win if c["narration"].rstrip().endswith(("?", "…", "...", "”"))), imgs[t])
+    hook["narration"] = hook["narration"].rstrip() + " " + CTA_MID
+    imgs[-1]["narration"] = imgs[-1]["narration"].rstrip() + " " + CTA_END
     return data
 
 
@@ -516,6 +538,7 @@ def expand_long(cfg, data, minutes, rules=None, log=print):
             first = False
             new_cuts.append(c)
     data["cuts"] = new_cuts
+    add_cta(data)
     return mapping
 
 
