@@ -256,6 +256,10 @@ def extra_files(p, no):
 def lock_ctx(data, video=False):
     """장면마다 인물 목소리·배경·열쇠 물건이 바뀌지 않게 매 컷 문구에 똑같이 붙이는 고정 설명"""
     out = []
+    if (data.get("cast") or data.get("characters") or "").strip():   # 옷 색·머리·얼굴이 컷마다 바뀌는 것 방지 — 맨 앞에
+        out.append("CHARACTER LOCK (each person must look IDENTICAL in every image and clip — same face, same hairstyle and hair color, "
+                   "same glasses/mole, same outfit in exactly the same single color; never change, swap or recolor clothes): "
+                   + (data.get("characters") or "").strip() + (f" [{data['cast'].strip()}]" if (data.get("cast") or "").strip() else "") + ".")
     if (data.get("setting") or "").strip():
         out.append(f"SETTING (the same place in every scene unless this scene clearly says otherwise; same room, same furniture, same light): {data['setting'].strip()}.")
     if (data.get("props") or "").strip():
@@ -709,14 +713,16 @@ if page == "② 재료 만들기":
         st.divider()
 
         # ---- 컷마다 목소리·배경·물건이 바뀌지 않게 고정 설명 ----
-        with st.expander("🔒 목소리·배경·열쇠 물건 고정 (장면이 자연스럽게 이어지게)", expanded=not (data.get("voices") or data.get("setting"))):
+        with st.expander("🔒 인물 모습·목소리·배경·열쇠 물건 고정 (장면이 자연스럽게 이어지게)", expanded=not (data.get("cast") and data.get("setting"))):
             st.caption("여기 적힌 설명이 모든 그림·대사 영상 문구에 똑같이 붙어요. 컷마다 목소리가 바뀌거나, 방이 달라지거나, 물건 모양이 바뀌는 걸 막아 줘요.")
+            lc = st.text_area("인물 고정표 — 사람마다 머리·얼굴 표시·옷 색 (한국어, 플로우 문구 줄마다 붙어요)", data.get("cast", ""), height=80, key="lock_cast",
+                              placeholder="며느리=30대·긴 생머리 낮게 묶음·눈 밑 점·노란 니트 / 시어머니=60대·짧은 회색 파마·금테 안경·진분홍 카디건")
             lv = st.text_area("인물별 목소리 (영어)", data.get("voices", ""), height=90, key="lock_voices")
             ls = st.text_area("고정 배경 — 장소 1~2곳 (영어)", data.get("setting", ""), height=70, key="lock_setting")
             lp = st.text_area("열쇠 물건 (영어, 없으면 빈칸)", data.get("props", ""), height=60, key="lock_props")
             lc1, lc2 = st.columns(2)
             if lc1.button("💾 고정 설명 저장", key="lock_save"):
-                data.update(voices=lv.strip(), setting=ls.strip(), props=lp.strip()); save_script(p, data); st.success("저장했어요."); st.rerun()
+                data.update(cast=lc.strip(), voices=lv.strip(), setting=ls.strip(), props=lp.strip()); save_script(p, data); st.success("저장했어요."); st.rerun()
             if lc2.button("✨ 대본 보고 자동으로 채우기 (몇 원)", key="lock_fill"):
                 try:
                     with st.spinner("대본 읽고 고정 설명 쓰는 중…"):
@@ -841,6 +847,7 @@ if page == "② 재료 만들기":
         lines_all = ["아래 그림들을 순서대로 만들어 줘. 각 그림의 이름(제목)은 줄 맨 앞 [ ] 안의 이름 그대로 지어 줘 (예: c02, c02-2).",
                      "【인물 규칙 — 꼭 지킬 것】 첨부한 '인물 기준 그림'의 사람들만 나온다. 장면마다 같은 얼굴·머리·옷 그대로. "
                      "새로운 주인공을 만들지 말 것. 모든 인물은 한국 사람. 행인·하객 같은 배경 사람은 아주 작고 흐리게(얼굴 안 보이게).",
+                     *( [f"【인물 고정표 — 모든 그림에서 옷 색·머리 모양·얼굴(안경·점) 절대 바꾸지 말 것】 {data['cast']}"] if (data.get('cast') or '').strip() else [] ),
                      "【기준 그림 사용법 — 아주 중요】 인물 기준 그림(가로로 칸을 나눠 한 사람씩 그린 그림)은 얼굴·머리·옷 색만 참고하는 자료예요. 기준 그림처럼 칸을 나누거나, 인물들이 일렬로 나란히 서 있는 그림, 전신 그림, 흰 배경 그림은 절대 만들지 말 것. " f"모든 장면 그림은 {ratio_ko} 한 장면으로 화면을 꽉 채울 것(위아래·양옆 흐린 띠나 빈칸 없이). "
                      "각 그림에는 그 줄에 적힌 인물만(보통 1~2명) 나오고, 그 줄에 적힌 장소·행동·표정 그대로 실제 장면으로 — 가까이서 찍은 상반신·얼굴 클로즈업으로.",
                      f"등장인물: {data.get('characters','')}",
@@ -849,6 +856,7 @@ if page == "② 재료 만들기":
                      "모든 인물은 지어낸 평범한 일반인(유명인·연예인·실존 인물 아님, 누구와도 닮지 않은 얼굴). "
                      f"{ratio_ko}, 영상 길이는 번호마다 적힌 초, 말하는 사람 얼굴을 가깝게(눈동자까지), 다른 사람은 말하지 않음, 밝게, 자막·글자 절대 없이. "
                      "모든 영상은 평범한 대화가 아니라 드라마 클라이맥스 장면처럼 — 감정을 실은 말투, 큰 몸동작, 움직이는 카메라(번호마다 적힌 연출 그대로).",
+                     *( [f"【인물 고정표 — 옷 색·머리 모양·얼굴 절대 바꾸지 말 것】 {data['cast']}"] if (data.get('cast') or '').strip() else [] ),
                      *( [f"【모든 영상에 똑같이 — 목소리·배경·물건이 바뀌면 안 됨】 {lock_ctx(data, video=True)}"] if lock_ctx(data, video=True) else [] ), ""]
         only_missing = st.checkbox("그림이 아직 없는 컷만 문구에 넣기 (늘린 새 장면만 만들 때)",
                                    value=any(c.get("new") for c in data["cuts"]), key="flow_only_missing")
@@ -864,10 +872,10 @@ if page == "② 재료 만들기":
             if c["kind"] == "video":
                 vid_lines.append(f"[v{int(c['no']):02d}] 8초 영상, {c.get('speaker_en') or c.get('speaker','')} 말함: \"{c['line']}\""
                                  + (f" → 이어서 {c.get('speaker2_en') or c.get('speaker2','상대')} 대답: \"{c['line2']}\"" if (c.get('line2') or '').strip() else "")
-                                 + f" / 장면: {c['visual']} / {ai.acting(c, solo=str(data.get('channel','')).startswith('oneuli'))}" + " / 글자·자막 절대 넣지 말 것")
+                                 + " / 인물 옷·머리·얼굴은 고정표 그대로" + f" / 장면: {c['visual']} / {ai.acting(c, solo=str(data.get('channel','')).startswith('oneuli'))}" + " / 글자·자막 절대 넣지 말 것")
             else:
                 tagf = (lambda sl_: f"c{seq_no(data, sl_):02d}") if seqm else (lambda sl_: f"c{int(str(sl_).split('-')[0]):02d}" + (f"-{str(sl_).split('-')[1]}" if "-" in str(sl_) else ""))
-                lines_all.append(f"[{tagf(int(c['no']))}] 장면(일렬 전신 금지): {c['visual']}")
+                lines_all.append(f"[{tagf(int(c['no']))}] 장면(일렬 전신 금지): {c['visual']} (인물 옷·머리는 고정표 그대로)")
                 for k_, v_ in enumerate(c.get("shots") or [], 2):
                     sk_ = f"{int(c['no'])}-{k_}"
                     lines_all.append(f"[{tagf(sk_)}] 장면(일렬 전신 금지): {v_}")
@@ -1195,6 +1203,7 @@ if page == "② 재료 만들기":
             if c["kind"] == "video":
                 # 플로우 영상은 짧게 — 시작 그림이 인물·배경을 이미 담고 있음 (긴 문구는 거절되기 쉬움)
                 flow = (f"첨부한 시작 그림에서 이어지는 {ratio_ko} {ai.video_seconds_for(c.get('line'))}초 영상. {c['visual']}\n"
+                        + (f"인물 고정표(옷 색·머리 모양·얼굴 그대로, 절대 바꾸지 말 것): {data['cast']}. " if (data.get('cast') or '').strip() else "인물은 기준 그림과 똑같이(옷 색·머리 모양·얼굴 그대로). ") + "\n"
                         f"{ai.dialog_ko(c)}\n"
                         + ("두 사람만 차례로 말하고(동시에 말하지 않음) 다른 사람은 말하지 않음. 어깨 너머 투샷으로 두 얼굴이 가깝고 또렷하게. "
                            if (c.get('line2') or '').strip() else
@@ -1206,6 +1215,7 @@ if page == "② 재료 만들기":
                 _t = (lambda sl_: f"c{seq_no(data, sl_):02d}") if data.get("naming") == "seq" else (lambda sl_: f"컷 {sl_} 장면")
                 flow = (f"[{_t(no)}] {c['visual']}"
                         + "".join(f"\n[{_t(f'{no}-{k_}')}] {v_}" for k_, v_ in enumerate(c.get("shots") or [], 2))
+                        + "\n[인물] " + (f"인물 고정표(옷 색·머리 모양·얼굴 그대로, 절대 바꾸지 말 것): {data['cast']}. " if (data.get('cast') or '').strip() else "인물은 기준 그림과 똑같이(옷 색·머리 모양·얼굴 그대로). ")
                         + f"\n[공통] {ratio_ko}, {art_style(cfg)[1]}, 화면은 밝게(햇살·환한 조명), 배경·건물·옷은 이야기 시대와 장소 그대로 "
                         "(더 부유하거나 현대식으로 바꾸지 말 것), 각 그림은 그 나레이션 순간의 동작·물건·표정 그대로, 눈은 항상 뜨고 감정이 보이게(눈 감은 얼굴·무표정 금지), 화면 비율에 꽉 차게(위아래·양옆 빈 띠 없이), 뒤는 흐리고 이름 없는 다른 사람 없이, 정지 그림은 열쇠 물건 클로즈업이나 인물 얼굴 클로즈업(멀리서 형체만 보이는 장면 금지), 인물은 옛날 이야기라도 단정하고 깔끔하게, 얼굴은 아주 가깝게(얼굴이 화면을 거의 채우고 눈동자까지 또렷하게 보여 감정이 읽히게), 두 사람이면 한 사람 얼굴을 크게 앞에·상대는 뒤에 작고 흐리게, 주변은 흐리고 단순하게(지저분한 물건 없이), 한 장에 한 장면만(여러 칸·분할 화면·콜라주 금지), 글자·자막 없이. 평범한 일반인 얼굴(화장 옅게, 자연스러운 피부). "
                         + f"등장인물: {data.get('characters','')}")
