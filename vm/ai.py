@@ -453,7 +453,9 @@ def follow_rule(cast="", topic=""):
 
 def write_script(cfg, channel, analysis="", topic="", follow=False, cast=""):
     from . import variety
-    card, card_text = variety.make_card(channel, follow=bool(follow and analysis))
+    t_ = (topic or "").strip()
+    own_story = t_.startswith("[원본 대본") or len(t_) >= 300   # 대표님이 대본·줄거리를 넣었으면 그 이야기를 그대로 — 다양성 카드 안 씀
+    card, card_text = (None, "") if own_story else variety.make_card(channel, follow=bool(follow and analysis))
     if card_text:   # 매번 비슷한 이야기가 되지 않게: 프로그램이 뽑은 조건 + 최근 이야기 목록을 주제 뒤에 붙임
         topic = ((topic or "(자유 주제)").strip() + "\n\n" + card_text)
     data = _write_script(cfg, channel, analysis, topic, follow, cast)
@@ -709,7 +711,7 @@ def script_from_text(cfg, channel, title, text):
  "setting": "고정 배경(영어, 이야기 전체 장소는 1~2곳만 — 장면마다 다른 방·다른 집으로 바뀌지 않게): 예) the same bright modern hanok-style living room with paper lattice sliding doors, a long low wooden table, warm daylight",
  "props": "이야기의 열쇠 물건(영어, 장면마다 모양·색·크기가 똑같이 보이게 아주 구체적으로; 없으면 빈칸): 예) an old palm-sized off-white ceramic rice bowl with one dark crack line on the rim and faint brown stains",
  "cuts": [
-  {{"no": 1, "kind": "video", "line": "대본의 대사 그대로", "speaker": "누가 누구에게", "speaker_en": "English: the speaker + look", "narration": "", "visual": "영어 장면"}},
+  {{"no": 1, "kind": "video", "line": "대본의 대사 그대로", "speaker": "누가 누구에게", "speaker_en": "English: the speaker + look", "acting": "대본 흐름에 맞는 감정·말투·몸동작 한 줄(대사 글자는 바꾸지 말고 연기 방법만)", "acting_en": "same in English", "narration": "", "visual": "영어 장면"}},
   {{"no": 2, "kind": "image", "line": "", "speaker": "", "narration": "대본의 나레이션 그대로", "visual": "영어 장면", "shots": ["영어", "영어"]}}
  ]}}"""
     data = _json_from(_claude(cfg, prompt, max_tokens=min(64000, 4000 + len(text) * 6)))
