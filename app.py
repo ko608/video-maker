@@ -524,7 +524,7 @@ if page == "① 분석·대본":
                                          "글 그대로 쓰기 (한 글자도 안 바꾸고 컷만 나누기)"], key="my_mode")
         if st.button("✂️ 이 대본으로 만들기", type="primary", disabled=not my_text.strip()):
             try:
-                with st.spinner("만드는 중… (1분 안팎)"):
+                with st.spinner("만드는 중… (짧은 대본 1~2분 · 롱폼 대본은 장별로 나눠 동시에 만들어 2~4분, 창을 닫지 마세요)"):
                     if mode_.startswith("우리 형식"):
                         topic_ = ("[원본 대본 — 이 이야기의 줄거리·인물·핵심 대사·반전은 그대로 살리고, "
                                   "채널 규칙(컷 수, 컷별 구성, 대사 길이, 나레이션 길이, 화면 원칙, 마지막 문장)에 맞게 다시 쓸 것. "

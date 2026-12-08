@@ -706,7 +706,60 @@ def video_seconds_for(line=None):
 
 
 # ---------------- 2-0. 대표님이 쓴 대본 그대로 → 컷 나누기 ----------------
+def _split_story(text, size=2600):
+    """긴 대본을 장(### / N장 / [장 …]) 경계에서 나눔. 장 표시가 없으면 빈 줄 기준으로 약 size자씩."""
+    lines = text.splitlines()
+    heads = [i for i, l in enumerate(lines) if re.match(r"\s*(#{1,4}\s|\[?\s*(\d+|[일이삼사오육칠팔구십]+)\s*장[\s.\]]|\[\s*오프닝)", l)]
+    parts = []
+    if len(heads) >= 2:
+        bounds = ([0] if heads[0] > 0 else []) + heads + [len(lines)]
+        for a, b in zip(bounds, bounds[1:]):
+            t = "\n".join(lines[a:b]).strip()
+            if t:
+                parts.append(t)
+    else:
+        cur = ""
+        for para in re.split(r"\n\s*\n", text):
+            if cur and len(cur) + len(para) > size:
+                parts.append(cur.strip()); cur = ""
+            cur += para + "\n\n"
+        if cur.strip():
+            parts.append(cur.strip())
+    # 너무 짧은 조각(오프닝 등)은 다음 조각과 합침
+    out = []
+    for t in parts:
+        if out and len(out[-1]) < 700:
+            out[-1] = out[-1] + "\n\n" + t
+        else:
+            out.append(t)
+    return out
+
+
 def script_from_text(cfg, channel, title, text):
+    """대표님 대본을 글 그대로 컷으로 나눔. 긴 대본(롱폼)은 장별로 나눠 동시에 처리 — 한 번에 하면 오래 걸리고 끊김."""
+    parts = _split_story(text) if len(text) > 3500 else [text]
+    if len(parts) <= 1:
+        return _script_from_text_one(cfg, channel, title, text)
+    from concurrent.futures import ThreadPoolExecutor
+    # 1) 첫 조각에서 제목·설명·인물·배경·고정표를 정함 (전체 줄거리를 짧게 함께 보여 줌)
+    outline = "\n".join(f"- {i + 1}부분 첫머리: {p_[:120]}" for i, p_ in enumerate(parts))
+    first = _script_from_text_one(cfg, channel, title, parts[0], context=f"[전체 대본의 흐름 — 제목·설명·인물·배경은 전체를 보고 정할 것]\n{outline}\n[전체 끝부분]\n{text[-600:]}")
+    fixed = {k: first.get(k, "") for k in ("characters", "cast", "voices", "setting", "props")}
+    # 2) 나머지 조각은 같은 인물·배경으로 동시에
+    def run(t):
+        return _script_from_text_one(cfg, channel, title, t, fixed=fixed)
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        rest = list(pool.map(run, parts[1:]))
+    cuts = list(first.get("cuts", []))
+    for r in rest:
+        cuts += r.get("cuts", [])
+    for i, c in enumerate(cuts, 1):
+        c["no"] = i
+    first["cuts"] = cuts
+    return first
+
+
+def _script_from_text_one(cfg, channel, title, text, context="", fixed=None):
     fmt = channel.get("format", "shorts")
     prompt = f"""아래는 대표님이 직접 쓴 유튜브 영상 대본입니다. 글(대사·나레이션)은 한 글자도 바꾸지 말고 그대로 쓰면서,
 영상 자판기용 컷으로 나눠 주세요. 대사가 길면 컷을 여러 개로 나눠도 되지만 내용은 그대로 둡니다.
@@ -720,6 +773,8 @@ def script_from_text(cfg, channel, title, text):
 {IMAGE_RULES_KO}
 
 [제목] {title or '(없음 — 대본에 맞게 3개 만들어 주세요)'}
+{context}
+{("[이미 정해진 인물·배경 — characters·cast·voices·setting·props 칸에 아래를 한 글자도 바꾸지 말고 그대로 넣고, visual도 이 모습 그대로]" + chr(10) + json.dumps(fixed, ensure_ascii=False)) if fixed else ""}
 [대본]
 {text}
 
