@@ -395,8 +395,10 @@ if page == "① 분석·대본":
                                 help="길수록 그림·목소리 개수가 늘어 비용과 만드는 시간이 늘어요")
         ch["cuts"] = max(10, round(mins * 60 / 34))          # 장면 1개 ≈ 30~35초 (나레이션 200~260자)
         ch["minutes"] = mins
-        ch["chapters"] = max(3, min(10, mins // 3 + 1))
-        st.caption(f"→ 장면 약 {ch['cuts']}개, {ch['chapters']}개 장으로 써요. "
+        ch["chapters"] = 3 if mins < 12 else 4 if mins <= 22 else 5 if mins <= 30 else 6   # 15~20분 = 4구간
+        ch["chapter_videos"] = int(ch.get("chapter_videos", 2))                                # 구간마다 대사 영상 2컷
+        st.caption(f"→ 장면 약 {ch['cuts']}개, {ch['chapters']}개 구간으로 써요. 맨 앞 대사 영상 {ch.get('opening_videos', 3)}컷 + "
+                   f"구간마다 대사 영상 {ch['chapter_videos']}컷. "
                    f"(자동 그림이면 대략 {ch['cuts'] * 70:,}~{ch['cuts'] * 130:,}원)")
     elif ch.get("fixed_cuts"):   # 구성이 정해진 채널 (예: 오늘이 선녀 1인 3컷)
         st.caption(f"🎬 이 채널은 {ch['cuts']}컷 × 8초 대사 영상으로 고정이에요 (약 {ch['cuts'] * 8}초, 빠른 말투).")
@@ -1452,7 +1454,7 @@ if page == "③ 완성 영상":
                         t_ += d_
                     if rows:
                         rows[0] = "0:00 " + rows[0].split(" ", 1)[1]
-                        chapters_txt = "\n\n[챕터 — 설명란에 그대로 붙이세요]\n" + "\n".join(rows)
+                        chapters_txt = "\n\n" + "\n".join(rows)   # 목차만 (작업 메모 글자는 넣지 않음 — 설명란에 그대로 붙여도 되게)
                 if auto_thumb and not (p / "재료" / "썸네일전용.png").exists():
                     try:
                         log("썸네일 전용 그림(주인공 얼굴 크게) 만드는 중…")

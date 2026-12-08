@@ -231,7 +231,7 @@ SCRIPT_PROMPT = """당신은 조회수가 잘 나오는 한국 유튜브 스토�
 }}
 cuts는 정확히 {ncuts}개, 규칙의 컷 구성을 따르세요.
 line(대사)과 visual에는 돈·현금·병원·진료·수술·피·죽음·내놔·때리다·경찰 같은 격한 말을 쓰지 말고 부드러운 말로 바꿔 쓰세요(영상 도구가 거부함). 나레이션은 그대로 써도 됩니다.
-그림+나레이션 컷(정지 화면)의 visual은 반드시 둘 중 하나로 쓰세요: ① 음식 클로즈업(김이 나는 국밥, 반찬, 손에 든 그릇 등 화면 가득) ② 인물 얼굴 아주 가까운 클로즈업(얼굴이 화면을 거의 채우고, 눈동자까지 보여 감정이 읽히게). 멀리서 사람 형체만 보이는 장면은 절대 쓰지 마세요. 옛날 이야기라도 인물은 단정하고 깔끔하게(옷·얼굴 깨끗하게) 묘사하세요. [인물·연기 원칙] 등장인물은 될 수 있으면 최소로 — 이야기 전체에 2명(많아야 3명), 한 장면에는 한 사람 위주. 대사(video) 컷 visual에는 아주 가까운 클로즈업과 함께 세밀한 표정 연기(눈썹·눈빛·입꼬리가 감정에 따라 바뀜)와 큰 몸짓(손바닥을 펴 보이기, 몸을 앞으로 기울이기, 놀라 손으로 입 가리기, 손가락으로 짚어 보이기 등)을 영어로 구체적으로 적으세요. [화면 원칙] 대사(video) 컷 = 말하는 사람 얼굴 클로즈업. 나레이션(image) 컷 = 나레이션 내용에 딱 맞는 화면: 나레이션이 말하는 그 사람의 반응·표정, 또는 그 순간의 분위기(그 음식, 그 물건, 그 자리)를 보여 준다. 나레이션과 상관없는 엉뚱한 장면 금지. image 컷은 화면이 5~6초마다 바뀌어야 하므로 visual(나레이션 앞부분) + shots 2개(가운데, 끝부분) — 나레이션을 3등분해 그 순서대로 그 내용에 맞는 화면을 쓰세요. 각 컷의 visual은 대부분 인물 상반신이 가깝게 보이는 구도(medium close-up)로 쓰고, 넓게 멀리 찍는 구도는 피하세요. 각 컷의 visual에는 등장 인물을 이름 대신 '역할 + 짧은 외모'로 매번 다시 적고(예: the mother-in-law — 60s, short grey hair, navy hanbok / the new team leader — man in his 30s, neat black hair, grey suit; 이름은 유명인 이름과 겹치면 영상 도구가 거부하므로 visual·speaker_en에 절대 쓰지 말 것), 모든 인물은 Korean으로 쓰세요. 모든 인물은 20세 이상 성인으로만 — 아이·청소년·학생·교복은 쓰지 마세요(영상 도구가 미성년자 영상을 거부함). 자녀·손주가 나오는 이야기는 20대 대학생·직장인 자녀로 바꾸세요. 이름 없는 새 인물(웨이터·손님 등)은 얼굴이 안 보이게 흐릿한 배경으로만. 각 컷의 visual에는 시대·장소를 구체적으로 쓰세요(예: 1970s shabby thatched-roof mountain tavern, small dim-free room with paper doors). 각 컷의 visual은 서로 확실히 달라야 합니다 — 장소·행동·카메라 구도(얼굴 클로즈업/어깨 너머 투샷/손·음식·물건 클로즈업 등 — 전신·멀리 찍기 금지)·등장인물 조합을 컷마다 바꾸고, 같은 문장을 되풀이하지 마세요. [볼거리 원칙] 모든 그림에는 눈이 가는 볼거리가 하나 있어야 합니다: 감정이 터진 얼굴(눈물 고인 눈, 깜짝 놀란 눈, 떨리는 입술, 활짝 웃는 얼굴, 굳은 표정) 또는 이야기의 열쇠가 되는 물건·음식의 아주 가까운 클로즈업(그 이야기의 열쇠 물건을 손에 꼭 쥔 모습 등 — 예시를 그대로 따라 쓰지 말고 이번 이야기 물건으로). 무표정하게 앉아 있는 사람, 사람 없는 빈 가게·부엌, 손님이 여럿 보이는 가게 전경은 쓰지 마세요. visual에 그 순간의 표정을 꼭 영어로 적으세요(e.g. eyes welling with tears, stunned wide eyes)."""
+그림+나레이션 컷(정지 화면)의 visual은 반드시 둘 중 하나로 쓰세요: ① 이 이야기의 열쇠 물건·그 장소의 소품 클로즈업(props·setting에 적은 것, 화면 가득) ② 인물 얼굴 아주 가까운 클로즈업(얼굴이 화면을 거의 채우고, 눈동자까지 보여 감정이 읽히게). 멀리서 사람 형체만 보이는 장면은 절대 쓰지 마세요. 옛날 이야기라도 인물은 단정하고 깔끔하게(옷·얼굴 깨끗하게) 묘사하세요. [인물·연기 원칙] 등장인물은 될 수 있으면 최소로 — 이야기 전체에 2명(많아야 3명), 한 장면에는 한 사람 위주. 대사(video) 컷 visual에는 아주 가까운 클로즈업과 함께 세밀한 표정 연기(눈썹·눈빛·입꼬리가 감정에 따라 바뀜)와 큰 몸짓(손바닥을 펴 보이기, 몸을 앞으로 기울이기, 놀라 손으로 입 가리기, 손가락으로 짚어 보이기 등)을 영어로 구체적으로 적으세요. [화면 원칙] 대사(video) 컷 = 말하는 사람 얼굴 클로즈업. 나레이션(image) 컷 = 나레이션 내용에 딱 맞는 화면: 나레이션이 말하는 그 사람의 반응·표정, 또는 그 순간의 분위기(그 음식, 그 물건, 그 자리)를 보여 준다. 나레이션과 상관없는 엉뚱한 장면 금지. image 컷은 화면이 5~6초마다 바뀌어야 하므로 visual(나레이션 앞부분) + shots 2개(가운데, 끝부분) — 나레이션을 3등분해 그 순서대로 그 내용에 맞는 화면을 쓰세요. 각 컷의 visual은 대부분 인물 상반신이 가깝게 보이는 구도(medium close-up)로 쓰고, 넓게 멀리 찍는 구도는 피하세요. 각 컷의 visual에는 등장 인물을 이름 대신 '역할 + 짧은 외모'로 매번 다시 적고(예: the mother-in-law — 60s, short grey hair, navy hanbok / the new team leader — man in his 30s, neat black hair, grey suit; 이름은 유명인 이름과 겹치면 영상 도구가 거부하므로 visual·speaker_en에 절대 쓰지 말 것), 모든 인물은 Korean으로 쓰세요. 모든 인물은 20세 이상 성인으로만 — 아이·청소년·학생·교복은 쓰지 마세요(영상 도구가 미성년자 영상을 거부함). 자녀·손주가 나오는 이야기는 20대 대학생·직장인 자녀로 바꾸세요. 이름 없는 새 인물(웨이터·손님 등)은 얼굴이 안 보이게 흐릿한 배경으로만. 각 컷의 visual에는 시대·장소를 구체적으로 쓰세요(예: 1970s shabby thatched-roof mountain tavern, small dim-free room with paper doors). 각 컷의 visual은 서로 확실히 달라야 합니다 — 장소·행동·카메라 구도(얼굴 클로즈업/어깨 너머 투샷/손·음식·물건 클로즈업 등 — 전신·멀리 찍기 금지)·등장인물 조합을 컷마다 바꾸고, 같은 문장을 되풀이하지 마세요. [볼거리 원칙] 모든 그림에는 눈이 가는 볼거리가 하나 있어야 합니다: 감정이 터진 얼굴(눈물 고인 눈, 깜짝 놀란 눈, 떨리는 입술, 활짝 웃는 얼굴, 굳은 표정) 또는 이야기의 열쇠가 되는 물건·음식의 아주 가까운 클로즈업(그 이야기의 열쇠 물건을 손에 꼭 쥔 모습 등 — 예시를 그대로 따라 쓰지 말고 이번 이야기 물건으로). 무표정하게 앉아 있는 사람, 사람 없는 빈 가게·부엌, 손님이 여럿 보이는 가게 전경은 쓰지 마세요. visual에 그 순간의 표정을 꼭 영어로 적으세요(e.g. eyes welling with tears, stunned wide eyes)."""
 
 
 LONG_SCRIPT_PROMPT = """당신은 시청자가 20~30분 동안 한 번도 넘기지 못하는 한국 '주말 드라마' 작가 겸 유튜브 오디오 드라마 작가입니다.
@@ -279,9 +279,12 @@ LONG_SCRIPT_PROMPT = """당신은 시청자가 20~30분 동안 한 번도 넘기
  ]
 }}
 opening은 영상 맨 앞 '대사 영상' {nopen}개(각 8초, 30~42자, 주고받기 가능) — 이야기의 가장 강렬한 갈등 순간을 먼저 보여 주고, 1장 나레이션이 '모든 일은 그날 아침부터 시작됐습니다'처럼 이어받게.
-chapters는 {nchap}개, 전체 cuts는 {ncuts}개 안팎(장마다 비슷하게). 장 안의 컷은 모두 kind "image"(대사 영상은 맨 앞 opening에만). 그림은 그 순간 이야기에 딱 맞는 장면으로.
+chapters는 {nchap}개, 전체 cuts는 {ncuts}개 안팎(장마다 비슷하게). 장마다 컷 가운데 정확히 {nvid}개는 kind "video"(8초 대사 영상)로, 나머지는 kind "image"로 쓰세요.
+video 컷은 그 장에서 감정이 가장 터지는 순간(말다툼이 폭발하는 말, 진실을 말하는 말, 장 끝 절벽 직전의 한마디)에 넣고, 한 장 안에서 두 video 컷이 붙어 있지 않게 떨어뜨리세요.
+video 컷 형식: {{"kind": "video", "line": "대사 30~42자(띄어쓰기 포함, 따옴표 없이)", "line2": "(선택) 받아치는 말", "speaker": "누가 누구에게", "speaker_en": "English: ONLY the speaker — role + look, NO name", "speaker2": "", "speaker2_en": "", "visual": "영어: 말하는 사람 얼굴 아주 가까운 클로즈업 + 표정·몸짓 — 배경은 setting에 적은 그 장소 그대로"}}
+video 컷의 대사는 바로 앞뒤 image 컷 나레이션과 자연스럽게 이어져야 합니다(같은 말을 나레이션에서 되풀이하지 말 것). 그림은 그 순간 이야기에 딱 맞는 장면으로.
 image 컷 나레이션은 200~260자를 꼭 지켜 전체 길이를 맞추세요(전체 나레이션 합계 = 목표 분 × 약 390자).
-[인물·연기 원칙] 등장인물은 될 수 있으면 최소로 — 이야기 전체에 2명(많아야 3명), 한 장면에는 한 사람 위주. 대사(video) 컷 visual에는 아주 가까운 클로즈업과 함께 세밀한 표정 연기(눈썹·눈빛·입꼬리가 감정에 따라 바뀜)와 큰 몸짓(손바닥을 펴 보이기, 몸을 앞으로 기울이기, 놀라 손으로 입 가리기, 손가락으로 짚어 보이기 등)을 영어로 구체적으로 적으세요. 대사(video) 컷은 말하는 사람 얼굴 클로즈업, 나레이션(image) 컷은 나레이션 내용에 딱 맞는 상대방의 반응이나 그 순간의 분위기(음식·물건·자리) — 엉뚱한 장면 금지. visual은 영화처럼 멀고 웅장한 화면이 아니라 '한국 TV 드라마' 화면처럼: 인물 중심, 대화하는 두 사람(투샷), 어깨 너머로 상대 얼굴(오버숄더), 말 듣는 사람의 반응 클로즈업, 음식 클로즈업. 멀리서 찍은 장면·풍경만 있는 장면 금지. [볼거리 원칙] 모든 그림에는 눈이 가는 볼거리가 하나 있어야 합니다: 감정이 터진 얼굴(눈물 고인 눈, 깜짝 놀란 눈, 떨리는 입술, 활짝 웃는 얼굴, 굳은 표정) 또는 이야기의 열쇠가 되는 물건·음식의 아주 가까운 클로즈업(그 이야기의 열쇠 물건을 손에 꼭 쥔 모습 등 — 예시를 그대로 따라 쓰지 말고 이번 이야기 물건으로). 무표정하게 앉아 있는 사람, 사람 없는 빈 가게·부엌, 손님이 여럿 보이는 가게 전경은 쓰지 마세요. visual에 그 순간의 표정을 꼭 영어로 적으세요(e.g. eyes welling with tears, stunned wide eyes).
+[인물·연기 원칙] 등장인물은 될 수 있으면 최소로 — 이야기 전체에 2명(많아야 3명), 한 장면에는 한 사람 위주. 대사(video) 컷 visual에는 아주 가까운 클로즈업과 함께 세밀한 표정 연기(눈썹·눈빛·입꼬리가 감정에 따라 바뀜)와 큰 몸짓(손바닥을 펴 보이기, 몸을 앞으로 기울이기, 놀라 손으로 입 가리기, 손가락으로 짚어 보이기 등)을 영어로 구체적으로 적으세요. 대사(video) 컷은 말하는 사람 얼굴 클로즈업, 나레이션(image) 컷은 나레이션 내용에 딱 맞는 상대방의 반응이나 그 순간의 분위기(음식·물건·자리) — 엉뚱한 장면 금지. visual은 영화처럼 멀고 웅장한 화면이 아니라 '한국 TV 드라마' 화면처럼: 인물 중심, 대화하는 두 사람(투샷), 어깨 너머로 상대 얼굴(오버숄더), 말 듣는 사람의 반응 클로즈업, 열쇠 물건·그 장소 소품 클로즈업. 멀리서 찍은 장면·풍경만 있는 장면 금지. [볼거리 원칙] 모든 그림에는 눈이 가는 볼거리가 하나 있어야 합니다: 감정이 터진 얼굴(눈물 고인 눈, 깜짝 놀란 눈, 떨리는 입술, 활짝 웃는 얼굴, 굳은 표정) 또는 이야기의 열쇠가 되는 물건·음식의 아주 가까운 클로즈업(그 이야기의 열쇠 물건을 손에 꼭 쥔 모습 등 — 예시를 그대로 따라 쓰지 말고 이번 이야기 물건으로). 무표정하게 앉아 있는 사람, 사람 없는 빈 가게·부엌, 손님이 여럿 보이는 가게 전경은 쓰지 마세요. visual에 그 순간의 표정을 꼭 영어로 적으세요(e.g. eyes welling with tears, stunned wide eyes).
 대사(line)와 visual에는 돈·병원·내놔 같은 격한 말 대신 부드러운 말을 쓰세요. 컷마다 visual은 서로 달라야 합니다."""
 
 
@@ -290,7 +293,8 @@ def _write_long(cfg, channel, analysis, topic, ref_rule=None):
         name=channel["name"], rules="\n".join("- " + r for r in channel["rules"]),
         ref_rule=ref_rule or REF_NORMAL_LONG,
         analysis=analysis or "(분석 없음)", topic=topic or "(자유 주제)",
-        ncuts=channel["cuts"], nchap=channel.get("chapters", 5), nopen=int(channel.get("opening_videos", 3)))
+        ncuts=channel["cuts"], nchap=channel.get("chapters", 5), nopen=int(channel.get("opening_videos", 3)),
+        nvid=int(channel.get("chapter_videos", 2)))
     data = _json_from(_claude(cfg, prompt, max_tokens=min(64000, int(channel['cuts']) * 450 + 3000)))
     if not data.get("chapters"):   # 본문(그림 컷)이 빠지고 첫 대사 영상만 온 경우 — 한 번 더
         data = _json_from(_claude(cfg, prompt + "\n\n(중요: opening 뒤에 chapters와 그 안의 그림 컷(cuts)까지 끝까지 완성해서, 설명 없이 JSON 하나만 출력하세요.)", max_tokens=64000))
@@ -308,19 +312,26 @@ def _write_long(cfg, channel, analysis, topic, ref_rule=None):
 
         def grow(idx):
             chp = chs[idx]
-            cur = "\n".join(c.get("narration", "") for c in chp.get("cuts", []))
+            vids = [c for c in chp.get("cuts", []) if c.get("kind") == "video"]
+            cur = "\n".join(c.get("narration", "") or ("[대사 영상] " + c.get("line", "")) for c in chp.get("cuts", []))
             need_cuts = max(len(chp.get("cuts", [])), round(per / 220))
             pr = (f"아래는 오디오 드라마 롱폼의 {idx + 1}장 '{chp.get('title','')}'입니다. 전체 장 흐름: {outline}\n"
                   f"등장인물: {data.get('characters','')}\n[채널 규칙]\n" + "\n".join("- " + r for r in channel["rules"]) +
                   f"\n\n지금 이 장은 너무 짧습니다(약 {len(cur)}자). 줄거리·반전·장 끝의 절벽 끝 마무리는 그대로 두고, "
                   f"인물끼리 주고받는 대사(“둥근 따옴표”)·작은 사건·복선·감정 묘사를 더해 나레이션 합계 약 {per}자, "
-                  f"컷 {need_cuts}개 안팎으로 늘려 다시 써 주세요. 컷마다 나레이션 200~260자.\n\n[지금 내용]\n{cur}\n\n"
+                  f"컷 {need_cuts}개 안팎으로 늘려 다시 써 주세요. 컷마다 나레이션 200~260자. '[대사 영상]' 줄은 따로 영상으로 들어가니 그 대사를 나레이션에서 되풀이하지 말고 그 앞뒤 흐름만 이어 주세요.\n\n[지금 내용]\n{cur}\n\n"
                   '아래 JSON 하나만: {"cuts": [{"kind": "image", "narration": "...", "visual": "영어: 나레이션 앞부분에 맞는 화면(인물은 이름 대신 역할+외모)", '
                   '"shots": ["영어: 가운데", "영어: 끝부분"]}]}')
             try:
                 out = _json_from(_claude(cfg, pr, max_tokens=min(32000, need_cuts * 500 + 2000)))
-                if len("".join(c.get("narration", "") for c in out.get("cuts", []))) > len(cur):
-                    chp["cuts"] = out["cuts"]
+                new_cuts = [c for c in out.get("cuts", []) if c.get("kind", "image") == "image"]
+                if len("".join(c.get("narration", "") for c in new_cuts)) > len(cur):
+                    # 원래 있던 대사 영상 컷은 비슷한 위치에 다시 끼워 넣음 (늘려 쓰면서 빠지지 않게)
+                    old_n = max(1, len(chp.get("cuts", [])))
+                    for v in vids:
+                        pos = round(chp["cuts"].index(v) / old_n * len(new_cuts))
+                        new_cuts.insert(min(pos, len(new_cuts)), v)
+                    chp["cuts"] = new_cuts
             except Exception:
                 pass
 
@@ -337,11 +348,14 @@ def _write_long(cfg, channel, analysis, topic, ref_rule=None):
     for ch in data.get("chapters", []):
         for i, c in enumerate(ch.get("cuts", [])):
             n += 1
-            kind = "image"     # 롱폼은 맨 앞 opening만 대사 영상, 장 안은 모두 그림
+            kind = "video" if c.get("kind") == "video" and c.get("line") else "image"   # 구간마다 대사 영상 몇 컷 + 나머지 그림
             cuts.append({"no": n, "kind": kind, "chapter": ch.get("title", "") if i == 0 else "",
                          "line": c.get("line", "") if kind == "video" else "",
                          "speaker": c.get("speaker", "") if kind == "video" else "",
                          "speaker_en": c.get("speaker_en", "") if kind == "video" else "",
+                         "line2": c.get("line2", "") if kind == "video" else "",
+                         "speaker2": c.get("speaker2", "") if kind == "video" else "",
+                         "speaker2_en": c.get("speaker2_en", "") if kind == "video" else "",
                          "narration": c.get("narration", "") if kind == "image" else "",
                          "visual": c.get("visual", ""), "shots": c.get("shots", []) if kind == "image" else []})
     data["cuts"] = cuts
