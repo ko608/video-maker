@@ -651,7 +651,7 @@ if page == "② 재료 만들기":
                                 "Ordinary everyday Korean people with average, natural faces, light natural makeup, "
                                 "tidy look. ONE single scene in one frame — no collage, no panels, no split screen, no comic layout. "
                                 "The reference image is ONLY for faces, hair and clothing colors: do NOT copy its pose, line-up, full-body framing or plain background; "
-                                "show only the people this scene mentions, in this scene's place and action, close-up")
+                                "show only the people this scene mentions, in this scene's place and action, close-up. " + ai.IMAGE_RULES_EN)
                         jobs[pool.submit(ai.make_image, cfg, base, target, aspect, ref)] = f"{no}{'-' + tag if tag else ''}"
                 log(f"그림 {len(jobs)}장을 4장씩 동시에 만드는 중…")
                 done_n = 0
@@ -669,7 +669,7 @@ if page == "② 재료 만들기":
                         "Ordinary everyday Korean people with average, natural faces, light natural makeup, "
                         "tidy look. ONE single scene in one frame — no collage, no panels, no split screen, no comic layout. "
                                 "The reference image is ONLY for faces, hair and clothing colors: do NOT copy its pose, line-up, full-body framing or plain background; "
-                                "show only the people this scene mentions, in this scene's place and action, close-up")
+                                "show only the people this scene mentions, in this scene's place and action, close-up. " + ai.IMAGE_RULES_EN)
                 try:
                     if c["kind"] == "image":
                         log(f"컷 {no}: 이미지 만드는 중")
@@ -833,7 +833,7 @@ if page == "② 재료 만들기":
                     (p / "재료" / f"{no:02d}.png").write_bytes(pc.read_bytes()); put.append(no)
                 st.success(f"{len(pieces)}장으로 나눠 컷 {put} 에 넣었어요." + ("" if len(put) == len(pieces) else " (빈 컷이 모자라 일부는 안 넣었어요)"))
         st.markdown("### 🆓 플로우로 한 번에 만들기 (무료)")
-        common = (f"{ratio_ko}, {art_style(cfg)[1]}, 화면은 밝게(햇살·환한 조명), 배경·건물·옷은 이야기 시대와 장소 그대로(옛날 초가 주막이면 허름한 초가 그대로 — 더 부유하거나 현대식으로 바꾸지 말 것), 정지 그림은 열쇠 물건·음식 클로즈업이나 인물 얼굴 클로즈업(멀리서 형체만 보이는 장면 금지), 인물은 옛날 이야기라도 단정하고 깔끔하게, 얼굴은 아주 가깝게(얼굴이 화면을 거의 채우고 눈동자까지 또렷하게 보여 감정이 읽히게), 두 사람이면 한 사람 얼굴을 크게 앞에·상대는 뒤에 작고 흐리게, 주변은 흐리고 단순하게(지저분한 물건 없이), 한 장에 한 장면만(여러 칸·분할 화면·콜라주 금지), 글자·자막 없이. 장면마다 볼거리 하나 — 감정이 드러난 큰 얼굴(눈물 고인 눈·놀란 눈·환한 웃음, 무표정 금지) 또는 이야기 속 물건 아주 가까이, 사람 없는 빈 방이나 사람 여럿 보이는 전경 금지. 호감 가는 평범한 일반인 얼굴(실제 나이보다 젊어 보이게, 화장 옅게, "
+        common = (f"{ratio_ko}, {art_style(cfg)[1]}, 화면은 밝게(햇살·환한 조명), 배경·건물·옷은 이야기 시대와 장소 그대로(옛날 초가 주막이면 허름한 초가 그대로 — 더 부유하거나 현대식으로 바꾸지 말 것), 각 그림은 그 나레이션 순간의 동작·물건·표정 그대로, 눈은 항상 뜨고 감정이 보이게(눈 감은 얼굴·무표정 금지), 화면 비율에 꽉 차게(위아래·양옆 빈 띠 없이), 뒤는 흐리고 이름 없는 다른 사람 없이, 정지 그림은 열쇠 물건 클로즈업이나 인물 얼굴 클로즈업(멀리서 형체만 보이는 장면 금지), 인물은 옛날 이야기라도 단정하고 깔끔하게, 얼굴은 아주 가깝게(얼굴이 화면을 거의 채우고 눈동자까지 또렷하게 보여 감정이 읽히게), 두 사람이면 한 사람 얼굴을 크게 앞에·상대는 뒤에 작고 흐리게, 주변은 흐리고 단순하게(지저분한 물건 없이), 한 장에 한 장면만(여러 칸·분할 화면·콜라주 금지), 글자·자막 없이. 장면마다 볼거리 하나 — 감정이 드러난 큰 얼굴(눈물 고인 눈·놀란 눈·환한 웃음, 무표정 금지) 또는 이야기 속 물건 아주 가까이, 사람 없는 빈 방이나 사람 여럿 보이는 전경 금지. 호감 가는 평범한 일반인 얼굴(실제 나이보다 젊어 보이게, 화장 옅게, "
                   f"자연스러운 피부). 인물 생김새(장면마다 같게, 단 그 장면 줄에 나오는 사람만 그릴 것 — 모두를 한 그림에 세우지 말 것): {data.get('characters','')}")
         lines_all = ["아래 그림들을 순서대로 만들어 줘. 각 그림의 이름(제목)은 줄 맨 앞 [ ] 안의 이름 그대로 지어 줘 (예: c02, c02-2).",
                      "【인물 규칙 — 꼭 지킬 것】 첨부한 '인물 기준 그림'의 사람들만 나온다. 장면마다 같은 얼굴·머리·옷 그대로. "
@@ -1204,7 +1204,7 @@ if page == "② 재료 만들기":
                 flow = (f"[{_t(no)}] {c['visual']}"
                         + "".join(f"\n[{_t(f'{no}-{k_}')}] {v_}" for k_, v_ in enumerate(c.get("shots") or [], 2))
                         + f"\n[공통] {ratio_ko}, {art_style(cfg)[1]}, 화면은 밝게(햇살·환한 조명), 배경·건물·옷은 이야기 시대와 장소 그대로 "
-                        "(더 부유하거나 현대식으로 바꾸지 말 것), 정지 그림은 열쇠 물건·음식 클로즈업이나 인물 얼굴 클로즈업(멀리서 형체만 보이는 장면 금지), 인물은 옛날 이야기라도 단정하고 깔끔하게, 얼굴은 아주 가깝게(얼굴이 화면을 거의 채우고 눈동자까지 또렷하게 보여 감정이 읽히게), 두 사람이면 한 사람 얼굴을 크게 앞에·상대는 뒤에 작고 흐리게, 주변은 흐리고 단순하게(지저분한 물건 없이), 한 장에 한 장면만(여러 칸·분할 화면·콜라주 금지), 글자·자막 없이. 평범한 일반인 얼굴(화장 옅게, 자연스러운 피부). "
+                        "(더 부유하거나 현대식으로 바꾸지 말 것), 각 그림은 그 나레이션 순간의 동작·물건·표정 그대로, 눈은 항상 뜨고 감정이 보이게(눈 감은 얼굴·무표정 금지), 화면 비율에 꽉 차게(위아래·양옆 빈 띠 없이), 뒤는 흐리고 이름 없는 다른 사람 없이, 정지 그림은 열쇠 물건 클로즈업이나 인물 얼굴 클로즈업(멀리서 형체만 보이는 장면 금지), 인물은 옛날 이야기라도 단정하고 깔끔하게, 얼굴은 아주 가깝게(얼굴이 화면을 거의 채우고 눈동자까지 또렷하게 보여 감정이 읽히게), 두 사람이면 한 사람 얼굴을 크게 앞에·상대는 뒤에 작고 흐리게, 주변은 흐리고 단순하게(지저분한 물건 없이), 한 장에 한 장면만(여러 칸·분할 화면·콜라주 금지), 글자·자막 없이. 평범한 일반인 얼굴(화장 옅게, 자연스러운 피부). "
                         + f"등장인물: {data.get('characters','')}")
             flow = soften(flow)
             m.text_area("플로우에 넣을 문구 (복사) — 맨 위가 이 컷만의 장면", flow, height=170, key=f"flow{no}")

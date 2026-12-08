@@ -210,7 +210,7 @@ def build_segment(work: Path, idx, cut, cfg, log=print):
             fr = max(1, int(part * FPS))
             args += ["-loop", "1", "-framerate", str(FPS), "-t", f"{part:.3f}", "-i", str(im)]
             iw, ih = _img_size(im)
-            wide = iw and ih and (iw / ih) / (W / H) > 1.4
+            wide = iw and ih and (iw / ih) / (W / H) > 2.2   # 아주 넓은 그림(가로 16:9를 세로에)만 흐린 배경 — 조금 다른 비율은 꽉 채워 자름(위아래 빈 띠 없이)
             if wide:   # 가로 그림을 세로 영상에 → 가운데 크게 + 뒤는 흐린 배경
                 base = (f"[{j}:v]split=2[bg{j}][fg{j}];"
                         f"[bg{j}]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},boxblur=30:2,eq=brightness=0.06[bgs{j}];"
