@@ -602,21 +602,24 @@ if page == "② 재료 만들기":
             ref.write_bytes(_chref_p.read_bytes())
         st.markdown("### 👤 등장인물 기준 그림 (모든 컷 같은 사람)")
         rc1, rc2 = st.columns([3, 2])
-        rc1.caption("주인공들이 한 화면에 나란히 선 그림 1장. 자동 그림은 이걸 보고 같은 얼굴로 그리고, "
+        rc1.caption("주인공들을 가로 16:9 한 장에 칸을 나눠 한 사람씩 담은 그림 1장. 자동 그림은 이걸 보고 같은 얼굴로 그리고, "
                     "플로우에서는 이 그림을 '참고 이미지(재료)'로 넣으면 같은 사람이 나와요.")
         if rc1.button("👤 기준 그림 만들기 (1장, 수십 원)"):
             try:
                 with st.spinner("기준 그림 만드는 중…"):
-                    ai.make_image(cfg, f"Character reference sheet: all main characters side by side, left to right in the order listed, chest-up portraits with large clear faces, "
-                                       f"facing camera, plain bright background, clear faces. {data.get('characters','')}. "
-                                       "Ordinary Korean people with natural, pleasant faces, looking 5-10 years younger than described, neat and clean. "
-                                       "Bright, airy, high-key lighting, no text. ART STYLE (must follow): " + art_style(cfg)[0] + ".",
-                                  ref, aspect=aspect)
+                    ai.make_image(cfg, f"Character reference sheet in WIDE 16:9 landscape: the frame is divided into equal vertical panels side by side, "
+                                       f"ONE panel per main character, left to right in the order listed, each panel a chest-up portrait with a large clear face "
+                                       f"(face fills the upper half of its panel, eyes open), facing camera, plain bright background, thin white gaps between panels, "
+                                       f"every person fully inside their own panel (nobody cut off, no cropping of heads or shoulders). {data.get('characters','')}. "
+                                       "Ordinary Korean people with natural, pleasant faces, looking 5-10 years younger than described, neat and clean, each in their own vivid outfit color. "
+                                       "Bright, airy, high-key lighting, no text, no names, no labels. ART STYLE (must follow): " + art_style(cfg)[0] + ".",
+                                  ref, aspect="16:9")   # 여러 명을 세로 한 장에 넣으면 잘리고 흐려짐 → 기준 그림은 항상 가로로 칸을 나눠서
             except Exception as e:
                 st.error(f"오류: {e}")
         rc1.text_area("플로우에서 기준 그림 만들 문구 (무료)",
-                      f"{art_style(cfg)[1]}. 등장인물 전원이 왼쪽부터 순서대로 나란히 있는 가슴 위 상반신 그림(얼굴이 크게), 정면, 밝고 단순한 배경, 실제 나이보다 젊고 깔끔하게, "
-                      f"얼굴이 또렷하게, 글자 없이. 등장인물: {data.get('characters','')}", height=100, key="ref_flow")
+                      f"{art_style(cfg)[1]}. 가로 16:9 한 장을 등장인물 수만큼 세로 칸으로 똑같이 나누고(칸 사이 얇은 흰 줄), 칸마다 한 사람씩 왼쪽부터 순서대로 — "
+                      f"각 칸에 가슴 위 상반신(얼굴이 칸 위쪽 절반을 채울 만큼 크게, 눈 뜨고), 정면, 밝고 단순한 배경, 머리·어깨가 칸 밖으로 잘리지 않게, "
+                      f"실제 나이보다 젊고 깔끔하게, 사람마다 옷 색 또렷하게, 글자·이름 없이. 등장인물: {data.get('characters','')}", height=110, key="ref_flow")
         upr = rc1.file_uploader("또는 플로우에서 만든 인물 그림 올리기", type=["png", "jpg", "jpeg", "webp"], key="ref_up")
         if new_upload(f"{p.name}_ref", upr):
             ref.write_bytes(upr.getbuffer())
@@ -650,7 +653,7 @@ if page == "② 재료 만들기":
                         base = (f"Scene {no}: {vis}. Style: {style}. Characters: {data.get('characters','')}. {lock_ctx(data)} "
                                 "Ordinary everyday Korean people with average, natural faces, light natural makeup, "
                                 "tidy look. ONE single scene in one frame — no collage, no panels, no split screen, no comic layout. "
-                                "The reference image is ONLY for faces, hair and clothing colors: do NOT copy its pose, line-up, full-body framing or plain background; "
+                                "The reference image is ONLY for faces, hair and clothing colors: do NOT copy its pose, line-up, panels, white gaps, landscape framing or plain background; "
                                 "show only the people this scene mentions, in this scene's place and action, close-up. " + ai.IMAGE_RULES_EN)
                         jobs[pool.submit(ai.make_image, cfg, base, target, aspect, ref)] = f"{no}{'-' + tag if tag else ''}"
                 log(f"그림 {len(jobs)}장을 4장씩 동시에 만드는 중…")
@@ -668,7 +671,7 @@ if page == "② 재료 만들기":
                 base = (f"Scene {no}: {c['visual']}. Style: {style}. Characters: {data.get('characters','')}. {lock_ctx(data)} "
                         "Ordinary everyday Korean people with average, natural faces, light natural makeup, "
                         "tidy look. ONE single scene in one frame — no collage, no panels, no split screen, no comic layout. "
-                                "The reference image is ONLY for faces, hair and clothing colors: do NOT copy its pose, line-up, full-body framing or plain background; "
+                                "The reference image is ONLY for faces, hair and clothing colors: do NOT copy its pose, line-up, panels, white gaps, landscape framing or plain background; "
                                 "show only the people this scene mentions, in this scene's place and action, close-up. " + ai.IMAGE_RULES_EN)
                 try:
                     if c["kind"] == "image":
@@ -838,7 +841,7 @@ if page == "② 재료 만들기":
         lines_all = ["아래 그림들을 순서대로 만들어 줘. 각 그림의 이름(제목)은 줄 맨 앞 [ ] 안의 이름 그대로 지어 줘 (예: c02, c02-2).",
                      "【인물 규칙 — 꼭 지킬 것】 첨부한 '인물 기준 그림'의 사람들만 나온다. 장면마다 같은 얼굴·머리·옷 그대로. "
                      "새로운 주인공을 만들지 말 것. 모든 인물은 한국 사람. 행인·하객 같은 배경 사람은 아주 작고 흐리게(얼굴 안 보이게).",
-                     "【기준 그림 사용법 — 아주 중요】 인물 기준 그림은 얼굴·머리·옷 색만 참고하는 자료예요. 기준 그림처럼 인물들이 일렬로 나란히 서 있는 그림, 전신 그림, 흰 배경 그림은 절대 만들지 말 것. "
+                     "【기준 그림 사용법 — 아주 중요】 인물 기준 그림(가로로 칸을 나눠 한 사람씩 그린 그림)은 얼굴·머리·옷 색만 참고하는 자료예요. 기준 그림처럼 칸을 나누거나, 인물들이 일렬로 나란히 서 있는 그림, 전신 그림, 흰 배경 그림은 절대 만들지 말 것. " f"모든 장면 그림은 {ratio_ko} 한 장면으로 화면을 꽉 채울 것(위아래·양옆 흐린 띠나 빈칸 없이). "
                      "각 그림에는 그 줄에 적힌 인물만(보통 1~2명) 나오고, 그 줄에 적힌 장소·행동·표정 그대로 실제 장면으로 — 가까이서 찍은 상반신·얼굴 클로즈업으로.",
                      f"등장인물: {data.get('characters','')}",
                      f"공통: {common}", ""]
