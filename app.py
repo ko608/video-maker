@@ -697,6 +697,7 @@ if page == "② 재료 만들기":
                                    f"Scene {no}: {c['visual']}. Characters: {data.get('characters','')}. {lock_ctx(data, video=True)} {style}. "
                                    + ("Over-the-shoulder two-shot, both faces clearly visible and close, " if two else "Tight close-up on the speaker's face (face fills most of the frame, eyes sharp). ")
                                    + "Detailed facial acting: eyebrows, eyes and mouth corners change clearly with each emotion; big expressive gestures (open palms, leaning toward the camera, hand to mouth in surprise, pointing). "
+                                   + ai.acting(c, en=True, solo=str(data.get('channel','')).startswith('oneuli')) + " "
                                    + "Natural lip sync, no background music. ABSOLUTELY NO TEXT: no subtitles, no captions, no Korean or English letters, no signs or labels anywhere in the frame.")
                         ai.make_video(dict(cfg, video_seconds=ai.video_seconds_for(c.get("line"))), soften(vprompt), p / "재료" / f"{no:02d}.mp4", first_frame=still, aspect=aspect, log=log)
                 except Exception as e:
@@ -843,7 +844,8 @@ if page == "② 재료 만들기":
                      f"공통: {common}", ""]
         vid_lines = ["아래 대사 영상들을 차례로 만들어 줘. 각 영상 이름은 줄 맨 앞 [ ] 안의 이름 그대로(예: v01). "
                      "모든 인물은 지어낸 평범한 일반인(유명인·연예인·실존 인물 아님, 누구와도 닮지 않은 얼굴). "
-                     f"{ratio_ko}, 영상 길이는 번호마다 적힌 초, 말하는 사람 얼굴을 가깝게(눈동자까지), 다른 사람은 말하지 않음, 밝게, 자막·글자 절대 없이.",
+                     f"{ratio_ko}, 영상 길이는 번호마다 적힌 초, 말하는 사람 얼굴을 가깝게(눈동자까지), 다른 사람은 말하지 않음, 밝게, 자막·글자 절대 없이. "
+                     "모든 영상은 평범한 대화가 아니라 드라마 클라이맥스 장면처럼 — 감정을 실은 말투, 큰 몸동작, 움직이는 카메라(번호마다 적힌 연출 그대로).",
                      *( [f"【모든 영상에 똑같이 — 목소리·배경·물건이 바뀌면 안 됨】 {lock_ctx(data, video=True)}"] if lock_ctx(data, video=True) else [] ), ""]
         only_missing = st.checkbox("그림이 아직 없는 컷만 문구에 넣기 (늘린 새 장면만 만들 때)",
                                    value=any(c.get("new") for c in data["cuts"]), key="flow_only_missing")
@@ -859,7 +861,7 @@ if page == "② 재료 만들기":
             if c["kind"] == "video":
                 vid_lines.append(f"[v{int(c['no']):02d}] 8초 영상, {c.get('speaker_en') or c.get('speaker','')} 말함: \"{c['line']}\""
                                  + (f" → 이어서 {c.get('speaker2_en') or c.get('speaker2','상대')} 대답: \"{c['line2']}\"" if (c.get('line2') or '').strip() else "")
-                                 + f" / 장면: {c['visual']}" + " / 글자·자막 절대 넣지 말 것")
+                                 + f" / 장면: {c['visual']} / {ai.acting(c, solo=str(data.get('channel','')).startswith('oneuli'))}" + " / 글자·자막 절대 넣지 말 것")
             else:
                 tagf = (lambda sl_: f"c{seq_no(data, sl_):02d}") if seqm else (lambda sl_: f"c{int(str(sl_).split('-')[0]):02d}" + (f"-{str(sl_).split('-')[1]}" if "-" in str(sl_) else ""))
                 lines_all.append(f"[{tagf(int(c['no']))}] 장면(일렬 전신 금지): {c['visual']}")
@@ -1195,7 +1197,7 @@ if page == "② 재료 만들기":
                            if (c.get('line2') or '').strip() else
                            "다른 사람은 말하지 않음. 말하는 사람 얼굴을 아주 가깝게(얼굴이 화면을 거의 채우고 눈동자까지 또렷), 상대는 뒤에 흐리게. ") +
                         ("말은 빠르고 경쾌하게, 말끝(~요)을 늘이지 말고 짧게 딱 끊어서. " if "brisk pace" in c.get("visual", "") else "") +
-                        "표정은 눈썹·눈빛·입꼬리까지 세밀하게 바뀌고, 손짓·몸짓은 크게(손바닥 펴 보이기, 몸을 앞으로 기울이기, 놀라 입 가리기). "
+                        "표정은 눈썹·눈빛·입꼬리까지 세밀하게 바뀌고, 손짓·몸짓은 크게. " + ai.acting(c, solo=str(data.get('channel','')).startswith('oneuli')) + " "
                         f"시작 그림과 같은 그림체({art_style(cfg)[1].split('(')[0]}), 밝고 환한 분위기, 자막 없이.")
             else:
                 _t = (lambda sl_: f"c{seq_no(data, sl_):02d}") if data.get("naming") == "seq" else (lambda sl_: f"컷 {sl_} 장면")

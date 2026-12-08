@@ -225,7 +225,7 @@ SCRIPT_PROMPT = """당신은 조회수가 잘 나오는 한국 유튜브 스토�
  "setting": "고정 배경(영어, 이야기 전체 장소는 1~2곳만 — 장면마다 다른 방·다른 집으로 바뀌지 않게): 예) the same bright modern hanok-style living room with paper lattice sliding doors, a long low wooden table, warm daylight",
  "props": "이야기의 열쇠 물건(영어, 장면마다 모양·색·크기가 똑같이 보이게 아주 구체적으로; 없으면 빈칸): 예) an old palm-sized off-white ceramic rice bowl with one dark crack line on the rim and faint brown stains",
  "cuts": [
-  {{"no": 1, "kind": "video", "line": "대사(따옴표 없이 — 8초 영상, 띄어쓰기 포함 30~42자. 두 사람이 주고받으면 먼저 말하는 사람 몫만)", "speaker": "누가 누구에게", "speaker_en": "English: ONLY the person who speaks + look, e.g. the daughter-in-law (woman in her 30s, ponytail, beige cardigan)", "line2": "(선택) 같은 8초 안에 상대가 받아치는 대사 — 없으면 빈칸. line+line2 합쳐 30~42자", "speaker2": "(line2가 있을 때) 받아치는 사람", "speaker2_en": "(line2가 있을 때) English: the second speaker + look", "narration": "", "visual": "영어 장면 묘사: 말하는 사람 얼굴을 아주 가깝게(얼굴이 화면을 거의 채움, 눈동자까지 또렷), 상대는 뒤에 작고 흐리게"}},
+  {{"no": 1, "kind": "video", "line": "대사(따옴표 없이 — 8초 영상, 띄어쓰기 포함 30~42자. 두 사람이 주고받으면 먼저 말하는 사람 몫만)", "speaker": "누가 누구에게", "speaker_en": "English: ONLY the person who speaks + look, e.g. the daughter-in-law (woman in her 30s, ponytail, beige cardigan)", "line2": "(선택) 같은 8초 안에 상대가 받아치는 대사 — 없으면 빈칸. line+line2 합쳐 30~42자", "speaker2": "(line2가 있을 때) 받아치는 사람", "speaker2_en": "(line2가 있을 때) English: the second speaker + look", "acting": "이 대사의 감정 강도·말투·몸동작 한 줄(예: 참다가 폭발하듯 목소리가 커지며 서류를 탁 내려놓는다 / 떨리는 목소리로 천천히, 끝에 울컥)", "acting_en": "same in English", "narration": "", "visual": "영어 장면 묘사: 말하는 사람 얼굴을 아주 가깝게(얼굴이 화면을 거의 채움, 눈동자까지 또렷), 상대는 뒤에 작고 흐리게"}},
   {{"no": 2, "kind": "image", "line": "", "speaker": "", "narration": "나레이션 90~130자", "visual": "영어: 나레이션 앞부분 내용에 맞는 화면", "shots": ["영어: 나레이션 가운데 내용에 맞는 화면(그 사람의 반응 얼굴 또는 그 순간의 음식·물건)", "영어: 나레이션 끝부분 내용에 맞는 화면"]}}
  ]
 }}
@@ -270,7 +270,7 @@ LONG_SCRIPT_PROMPT = """당신은 시청자가 20~30분 동안 한 번도 넘기
  "setting": "고정 배경(영어, 이야기 전체 장소는 1~2곳만 — 장면마다 다른 방·다른 집으로 바뀌지 않게): 예) the same bright modern hanok-style living room with paper lattice sliding doors, a long low wooden table, warm daylight",
  "props": "이야기의 열쇠 물건(영어, 장면마다 모양·색·크기가 똑같이 보이게 아주 구체적으로; 없으면 빈칸): 예) an old palm-sized off-white ceramic rice bowl with one dark crack line on the rim and faint brown stains",
  "opening": [
-  {{"line": "첫 장면 대사(8초 영상, 30~42자, 갈등이 바로 터지는 말 — 주고받으면 먼저 말하는 사람 몫)", "line2": "(선택) 상대가 받아치는 말", "speaker2": "", "speaker2_en": "", "speaker": "누가 누구에게", "speaker_en": "English: ONLY the person who speaks — role + look, NO name (e.g. the new team leader, man in his 30s, grey suit)", "visual": "영어 드라마 장면: 말하는 사람 얼굴을 아주 가깝게(얼굴이 화면을 거의 채움, 눈동자까지 또렷)"}}
+  {{"line": "첫 장면 대사(8초 영상, 30~42자, 갈등이 바로 터지는 말 — 주고받으면 먼저 말하는 사람 몫)", "line2": "(선택) 상대가 받아치는 말", "speaker2": "", "speaker2_en": "", "speaker": "누가 누구에게", "speaker_en": "English: ONLY the person who speaks — role + look, NO name (e.g. the new team leader, man in his 30s, grey suit)", "acting": "감정 강도·말투·몸동작 한 줄(평범한 말투 금지)", "acting_en": "same in English", "visual": "영어 드라마 장면: 말하는 사람 얼굴을 아주 가깝게(얼굴이 화면을 거의 채움, 눈동자까지 또렷)"}}
  ],
  "chapters": [
   {{"title": "장 제목(짧게)", "cuts": [
@@ -281,11 +281,12 @@ LONG_SCRIPT_PROMPT = """당신은 시청자가 20~30분 동안 한 번도 넘기
 opening은 영상 맨 앞 '대사 영상' {nopen}개(각 8초, 30~42자, 주고받기 가능) — 이야기의 가장 강렬한 갈등 순간을 먼저 보여 주고, 1장 나레이션이 '모든 일은 그날 아침부터 시작됐습니다'처럼 이어받게.
 chapters는 {nchap}개, 전체 cuts는 {ncuts}개 안팎(장마다 비슷하게). 장마다 컷 가운데 정확히 {nvid}개는 kind "video"(8초 대사 영상)로, 나머지는 kind "image"로 쓰세요.
 video 컷은 그 장에서 감정이 가장 터지는 순간(말다툼이 폭발하는 말, 진실을 말하는 말, 장 끝 절벽 직전의 한마디)에 넣고, 한 장 안에서 두 video 컷이 붙어 있지 않게 떨어뜨리세요.
-video 컷 형식: {{"kind": "video", "line": "대사 30~42자(띄어쓰기 포함, 따옴표 없이)", "line2": "(선택) 받아치는 말", "speaker": "누가 누구에게", "speaker_en": "English: ONLY the speaker — role + look, NO name", "speaker2": "", "speaker2_en": "", "visual": "영어: 말하는 사람 얼굴 아주 가까운 클로즈업 + 표정·몸짓 — 배경은 setting에 적은 그 장소 그대로"}}
+video 컷 형식: {{"kind": "video", "line": "대사 30~42자(띄어쓰기 포함, 따옴표 없이)", "line2": "(선택) 받아치는 말", "speaker": "누가 누구에게", "speaker_en": "English: ONLY the speaker — role + look, NO name", "speaker2": "", "speaker2_en": "", "acting": "감정 강도·말투·몸동작 한 줄(평범한 말투 금지)", "acting_en": "same in English", "visual": "영어: 말하는 사람 얼굴 아주 가까운 클로즈업 + 표정·몸짓 — 배경은 setting에 적은 그 장소 그대로"}}
 video 컷의 대사는 바로 앞뒤 image 컷 나레이션과 자연스럽게 이어져야 합니다(같은 말을 나레이션에서 되풀이하지 말 것). 그림은 그 순간 이야기에 딱 맞는 장면으로.
 image 컷 나레이션은 200~260자를 꼭 지켜 전체 길이를 맞추세요(전체 나레이션 합계 = 목표 분 × 약 390자).
 [인물·연기 원칙] 등장인물은 될 수 있으면 최소로 — 이야기 전체에 2명(많아야 3명), 한 장면에는 한 사람 위주. 대사(video) 컷 visual에는 아주 가까운 클로즈업과 함께 세밀한 표정 연기(눈썹·눈빛·입꼬리가 감정에 따라 바뀜)와 큰 몸짓(손바닥을 펴 보이기, 몸을 앞으로 기울이기, 놀라 손으로 입 가리기, 손가락으로 짚어 보이기 등)을 영어로 구체적으로 적으세요. 대사(video) 컷은 말하는 사람 얼굴 클로즈업, 나레이션(image) 컷은 나레이션 내용에 딱 맞는 상대방의 반응이나 그 순간의 분위기(음식·물건·자리) — 엉뚱한 장면 금지. visual은 영화처럼 멀고 웅장한 화면이 아니라 '한국 TV 드라마' 화면처럼: 인물 중심, 대화하는 두 사람(투샷), 어깨 너머로 상대 얼굴(오버숄더), 말 듣는 사람의 반응 클로즈업, 열쇠 물건·그 장소 소품 클로즈업. 멀리서 찍은 장면·풍경만 있는 장면 금지. [볼거리 원칙] 모든 그림에는 눈이 가는 볼거리가 하나 있어야 합니다: 감정이 터진 얼굴(눈물 고인 눈, 깜짝 놀란 눈, 떨리는 입술, 활짝 웃는 얼굴, 굳은 표정) 또는 이야기의 열쇠가 되는 물건·음식의 아주 가까운 클로즈업(그 이야기의 열쇠 물건을 손에 꼭 쥔 모습 등 — 예시를 그대로 따라 쓰지 말고 이번 이야기 물건으로). 무표정하게 앉아 있는 사람, 사람 없는 빈 가게·부엌, 손님이 여럿 보이는 가게 전경은 쓰지 마세요. visual에 그 순간의 표정을 꼭 영어로 적으세요(e.g. eyes welling with tears, stunned wide eyes).
-대사(line)와 visual에는 돈·병원·내놔 같은 격한 말 대신 부드러운 말을 쓰세요. 컷마다 visual은 서로 달라야 합니다."""
+대사(line)와 visual에는 돈·병원·내놔 같은 격한 말 대신 부드러운 말을 쓰세요. 컷마다 visual은 서로 달라야 합니다.
+[대사 영상 박진감] 대사 영상(opening·video 컷)은 이야기에서 가장 뜨거운 순간만 — 담담한 설명·인사·평범한 대화는 대사 영상으로 쓰지 말고 나레이션으로. acting에는 감정이 어떻게 터지는지(참다가 폭발, 떨리다 울컥, 차갑게 낮게 깔기, 비웃다 얼어붙기)와 큰 몸동작을 꼭 적으세요. 대사 자체도 짧고 날카로운 말 + 반전 한마디로."""
 
 
 def _write_long(cfg, channel, analysis, topic, ref_rule=None):
@@ -343,7 +344,8 @@ def _write_long(cfg, channel, analysis, topic, ref_rule=None):
         n += 1
         cuts.append({"no": n, "kind": "video", "chapter": "", "line": o.get("line", ""), "speaker": o.get("speaker", ""),
                      "speaker_en": o.get("speaker_en", ""), "line2": o.get("line2", ""), "speaker2": o.get("speaker2", ""),
-                     "speaker2_en": o.get("speaker2_en", ""), "narration": "", "visual": o.get("visual", "")})
+                     "speaker2_en": o.get("speaker2_en", ""), "acting": o.get("acting", ""), "acting_en": o.get("acting_en", ""),
+                     "narration": "", "visual": o.get("visual", "")})
     first_chapter = True
     for ch in data.get("chapters", []):
         for i, c in enumerate(ch.get("cuts", [])):
@@ -356,6 +358,8 @@ def _write_long(cfg, channel, analysis, topic, ref_rule=None):
                          "line2": c.get("line2", "") if kind == "video" else "",
                          "speaker2": c.get("speaker2", "") if kind == "video" else "",
                          "speaker2_en": c.get("speaker2_en", "") if kind == "video" else "",
+                         "acting": c.get("acting", "") if kind == "video" else "",
+                         "acting_en": c.get("acting_en", "") if kind == "video" else "",
                          "narration": c.get("narration", "") if kind == "image" else "",
                          "visual": c.get("visual", ""), "shots": c.get("shots", []) if kind == "image" else []})
     data["cuts"] = cuts
@@ -368,6 +372,49 @@ def _write_long(cfg, channel, analysis, topic, ref_rule=None):
 
 CTA_MID = "구독과 좋아요 부탁드려요."
 CTA_END = "구독과 좋아요 부탁드려요."
+
+
+
+# ---------------- 대사 영상 연출 (박진감) ----------------
+# 말투가 평범하게 나오는 문제: 대본에 'acting'(감정·말투·몸동작·카메라)이 없으면 컷 번호로 돌려 가며 기본 연출을 붙임
+CAMERA_MOVES = [
+    ("카메라가 말하는 사람 얼굴로 천천히 밀고 들어감(푸시인), 마지막 단어에서 눈 가까이", "slow dramatic push-in toward the speaker's face, ending on the eyes at the last word"),
+    ("손에 든 카메라처럼 살짝 흔들리며 긴장감, 말하는 사람을 바짝 따라감", "subtle handheld shake for tension, camera tightly following the speaker"),
+    ("상대 어깨 너머 흐린 앞모습에서 말하는 사람 얼굴로 초점이 옮겨 감(랙 포커스)", "rack focus from the blurred listener's shoulder in the foreground to the speaker's face"),
+    ("약간 낮은 각도에서 올려다보며 말하는 사람이 압도하는 느낌", "slightly low angle looking up at the speaker, dominant and intense"),
+    ("말이 끝나는 순간 듣는 사람의 굳은 얼굴로 카메라가 빠르게 옮겨 감", "on the final word the camera quickly pans to the listener's frozen, shocked face"),
+    ("얼굴 아주 가까이 고정, 배경은 흐리고 인물 뒤로 역광이 살짝 번져 긴장감", "locked extreme close-up, background blurred, slight rim light behind the speaker for tension"),
+]
+ACTION_BEATS = [
+    ("말하다 벌떡 일어섬", "stands up abruptly mid-sentence"),
+    ("서류(또는 열쇠 물건)를 탁자 위에 탁 내려놓음", "puts the paper (or key object) down on the table with a sharp tap"),
+    ("고개를 홱 돌려 상대를 똑바로 봄", "snaps head around to look the other person straight in the eye"),
+    ("한 걸음 다가서며 목소리를 낮춤", "steps closer and lowers the voice"),
+    ("떨리는 손으로 물건을 내밀며 울컥함", "holds out the object with trembling hands, choking up"),
+    ("말을 멈추고 숨을 몰아쉰 뒤 마지막 말을 또박또박", "pauses, takes a sharp breath, then says the last words slowly and clearly"),
+]
+DELIVERY_KO = ("말투는 평범한 대화가 아니라 드라마 클라이맥스처럼: 감정을 실어 목소리 크기와 빠르기가 문장 안에서 바뀌고, "
+               "핵심 단어에 힘을 주고, 말 사이 짧은 숨과 멈춤. 듣는 사람도 굳거나 눈이 커지는 등 바로 반응.")
+DELIVERY_EN = ("Delivery like a TV drama climax, not a calm chat: strong emotion, the volume and pace rise and fall within the line, "
+               "stress on key words, short breaths and pauses between phrases; the listener visibly reacts (freezes, eyes widen).")
+
+
+def acting(c, en=False, solo=False):
+    """대사 컷 연출 한 줄: 대본의 acting이 있으면 그것 + 카메라(컷 번호로 돌려 가며 매번 다르게).
+    대본에 acting이 없을 때만 기본 몸동작을 붙임. solo=True(오늘이 선녀 1인 채널)는 물건·일어서기 없이 카메라·말투만."""
+    no = int(c.get("no") or 0)
+    cam = CAMERA_MOVES[no % len(CAMERA_MOVES)][1 if en else 0]
+    own = (c.get("acting_en") if en else c.get("acting")) or ""
+    beat = "" if (own or solo) else ACTION_BEATS[(no * 5 + 2) % len(ACTION_BEATS)][1 if en else 0]
+    if solo:
+        cam = CAMERA_MOVES[0][1 if en else 0] if no % 2 else CAMERA_MOVES[5][1 if en else 0]
+    if solo:   # 1인 풀이: 듣는 사람 없음 — 빠르고 생기 있게, 표정 크게
+        d_en = "Lively, fast-paced delivery full of expression: eyes and eyebrows move a lot, voice rises on the key point, a knowing smile at the end."
+        d_ko = "말투는 빠르고 생기 있게, 핵심에서 목소리가 올라가고 눈썹·눈빛이 크게 움직이며, 끝에 다 안다는 듯한 미소."
+        return f"ACTING & CAMERA: {'; '.join(x for x in (own, cam) if x)}. {d_en}" if en else f"연출: {' / '.join(x for x in (own, cam) if x)}. {d_ko}"
+    if en:
+        return f"ACTING & CAMERA: {'; '.join(x for x in (own, beat, cam) if x)}. {DELIVERY_EN}"
+    return f"연출: {' / '.join(x for x in (own, beat, cam) if x)}. {DELIVERY_KO}"
 
 
 def add_cta(data):
