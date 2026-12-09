@@ -717,6 +717,43 @@ def flow_video_ja(c, characters="", solo=False, seconds=8, ratio="vertical 9:16"
     return t
 
 
+def translate_script_ja(cfg, data):
+    """이미 만든 한국어 대본을 일본어로 — 대사·나레이션·제목·설명·태그·썸네일만 바꾸고, 장면(그림·영상 묘사)은 그대로 둠.
+    한국어 원문은 line_ko·line2_ko·narration_ko에 남김"""
+    cuts = [{"no": c["no"], "line": c.get("line", ""), "line2": c.get("line2", ""), "narration": c.get("narration", "")}
+            for c in data.get("cuts", [])]
+    src = {"title_options": data.get("title_options") or [data.get("title", "")], "description": data.get("description", ""),
+           "pinned_comment": data.get("pinned_comment", ""), "thumbnail": data.get("thumbnail", []), "cuts": cuts}
+    prompt = ("아래 한국어 영상 대본을 일본 시청자용으로 옮겨 주세요. 뜻·흐름·순서는 그대로, 말투는 일본 사람이 실제로 쓰는 자연스럽고 친근한 です・ます체 "
+              "(번역투 금지, 짧은 문장). 8초 대사(line+line2)는 일본어 35~50자. 나레이션은 같은 길이로. "
+              "띠는 일본식(うさぎ年, いのしし年 …), 사주는 '韓国式サジュ（四柱推命）', 오늘이 선녀는 'オヌリ仙女'. "
+              "'사주자판기에서 확인해 보세요' 같은 마지막 안내는 '…はプロフィールのリンクから' 식으로 프로필 링크 안내로 바꾸고 사이트 이름은 말하지 않음. "
+              "돈·병원 같은 격한 말은 財運 등 부드러운 말로. 빈 칸은 빈 칸 그대로. "
+              "tags는 일본어 해시태그 단어 15개 안팎(쉼표 구분), thumbnail은 일본어 짧은 문구로.\n"
+              + json.dumps(src, ensure_ascii=False) +
+              '\nJSON 하나만: {"title_options": [...], "description": "...", "pinned_comment": "...", "tags": "...", "thumbnail": [...], '
+              '"cuts": [{"no": 1, "line": "日本語", "line2": "", "narration": ""}, ...]}')
+    out = _json_from(_claude(cfg, prompt, max_tokens=min(64000, 3000 + len(json.dumps(src, ensure_ascii=False)) * 4)))
+    by_no = {str(c.get("no")): c for c in out.get("cuts", [])}
+    for c in data.get("cuts", []):
+        o = by_no.get(str(c["no"]))
+        if not o:
+            continue
+        for k in ("line", "line2", "narration"):
+            if (c.get(k) or "").strip() and (o.get(k) or "").strip():
+                c[k + "_ko"] = c[k]
+                c[k] = o[k].strip()
+    for k in ("title_options", "description", "pinned_comment", "tags", "thumbnail"):
+        if out.get(k):
+            data[k] = out[k]
+    if data.get("title_options"):
+        data["title"] = data["title_options"][0]
+    if (data.get("voices") or "").strip() and "Japanese" not in data["voices"]:
+        data["voices"] = data["voices"].replace("Korean woman", "woman").replace("Korean man", "man") + "; everyone speaks natural, fluent Japanese"
+    data["lang"] = "ja"
+    return data
+
+
 SHORT_LINE = 28   # 8초 영상에 이보다 짧으면 빈 시간이 남음
 
 

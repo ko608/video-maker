@@ -610,6 +610,15 @@ if page == "② 재료 만들기":
         ratio_ko = "가로 16:9" if fmt == "longform" else "세로 9:16"
         chs_by_id = {c["id"]: c for c in channels().values()}
         style = art_style(cfg)[0] + ". " + chs_by_id.get(data.get("channel"), {}).get("visual_style", "vertical 9:16, no text")
+        if ai.lang_of(data) == "ko":
+            with st.expander("🇯🇵 이 대본을 일본어 영상으로 바꾸기 (대사·나레이션·제목·태그만 일본어로, 장면 그림은 그대로)"):
+                st.caption("이미 만든 그림은 그대로 쓰고, 말하는 글만 일본어로 바꿔요. 한국어 원문은 '뜻' 칸에 남아요. 대사 영상은 플로우에서 새 문구로 다시 만들어야 해요.")
+                if st.button("🇯🇵 일본어로 바꾸기", key="to_ja"):
+                    with st.spinner("일본어로 옮기는 중… (1분 안팎)"):
+                        data = ai.translate_script_ja(cfg, data)
+                        save_script(p, data)
+                    st.success("일본어로 바꿨어요. 아래 플로우 문구가 'LANGUAGE: JAPANESE ONLY'로 바뀌었어요.")
+                    st.rerun()
         st.markdown("**방법 A — 자동(API, 유료)**: 버튼 하나로 이미지·대사 영상을 만듭니다.  \n"
                     "**방법 B — 플로우(무료)**: 아래 문구를 플로우에 넣어 만든 뒤, 컷마다 파일을 올리세요.")
         # ---- 👤 등장인물 기준 그림: 모든 컷에서 같은 사람 나오게 ----
@@ -873,6 +882,12 @@ if page == "② 재료 만들기":
                      "모든 영상은 평범한 대화가 아니라 드라마 클라이맥스 장면처럼 — 감정을 실은 말투, 큰 몸동작, 움직이는 카메라(번호마다 적힌 연출 그대로).",
                      *( [f"【인물 고정표 — 옷 색·머리 모양·얼굴 절대 바꾸지 말 것】 {data['cast']}"] if (data.get('cast') or '').strip() else [] ),
                      *( [f"【모든 영상에 똑같이 — 목소리·배경·물건이 바뀌면 안 됨】 {lock_ctx(data, video=True)}"] if lock_ctx(data, video=True) else [] ), ""]
+        if ai.lang_of(data) == "ja":   # 일본어 영상: 맨 앞을 영어로 '일본어로만' — 한국어 문구면 플로우가 한국어로 말해 버림
+            vid_lines = [f"Make the following dialogue clips in order. Name each clip exactly as the [ ] tag at the start of its line (v01, v02 …). "
+                         "Everyone is a fictional ordinary person (not a celebrity, resembles no real person). "
+                         f"{'Horizontal 16:9' if fmt == 'longform' else 'Vertical 9:16'}, 8 seconds each, close-up on the speaker's face, bright, ABSOLUTELY NO TEXT or subtitles. "
+                         "LANGUAGE: JAPANESE ONLY. Every spoken word in every clip is natural, fluent Japanese (standard Tokyo accent). Do NOT speak Korean. Do NOT translate the lines.",
+                         *( [f"CHARACTER / SETTING / VOICE LOCK (identical in every clip): {lock_ctx(data, video=True)}"] if lock_ctx(data, video=True) else [] ), ""]
         only_missing = st.checkbox("그림이 아직 없는 컷만 문구에 넣기 (늘린 새 장면만 만들 때)",
                                    value=any(c.get("new") for c in data["cuts"]), key="flow_only_missing")
         # 새 프로젝트(아직 그림 없음)는 그림 번호를 c01, c02, c03 … 차례대로 매김 (플로우가 번호를 당겨 붙여도 맞게)
