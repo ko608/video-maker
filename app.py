@@ -1237,6 +1237,14 @@ if page == "② 재료 만들기":
             _ko = (" / ".join(x for x in [c.get("line_ko"), c.get("line2_ko")] if x) if c["kind"] == "video" else c.get("narration_ko"))
             if _ko:
                 l.caption(f"🇰🇷 뜻: {_ko}")
+            if c["kind"] == "video":   # 대사(자막) 바로 고치기 — 플로우 문구·완성 영상 자막에 함께 반영
+                _new = l.text_area("✏️ 대사(자막) 고치기", c.get("line", ""), height=90, key=f"edl_{p.name}_{no}")
+                if l.button("💾 이 대사 저장", key=f"edls_{p.name}_{no}") and _new.strip() != (c.get("line") or "").strip():
+                    if ai.is_ja(_new) and not ai.is_ja(c.get("line")) and not c.get("line_ko"):
+                        c["line_ko"] = c.get("line", "")   # 한국어 → 일본어로 바꾸면 한국어는 '뜻'으로 남김
+                    c["line"] = _new.strip()
+                    save_script(p, data)
+                    st.rerun()
             if c["kind"] == "video":
                 # 플로우 영상은 짧게 — 시작 그림이 인물·배경을 이미 담고 있음 (긴 문구는 거절되기 쉬움)
                 if ai.is_ja(c.get("line")):   # 일본어 대사: 한국어 문구면 플로우가 한국어로 말해 버려서 영어 문구로
@@ -1393,7 +1401,7 @@ if page == "③ 완성 영상":
                     st.success("썸네일 A·B를 새로 만들었어요. 아래에서 확인하세요.")
                 except Exception as e:
                     st.error(f"오류: {e}")
-        with st.expander("✏️ 나레이션·자막 고치기 (고친 뒤 '영상 만들기'를 다시 누르면 반영돼요)"):
+        with st.expander("✏️ 나레이션·자막 고치기 — 눌러서 펼치면 맨 아래에 '💾 고친 글 저장' 버튼 (고친 뒤 '영상 만들기'를 다시 누르면 반영돼요)"):
             st.caption("그림 컷: 나레이션 글을 고치면 목소리를 새로 만들어요(수십 원).  "
                        "대사 컷: 화면 자막만 바뀌어요 — 영상 속 실제 말소리는 영상을 다시 만들어야 바뀝니다.")
             edits = {}
