@@ -441,6 +441,8 @@ def add_cta(data):
     imgs = [c for c in data.get("cuts", []) if c.get("kind") == "image" and c.get("narration")]
     if len(imgs) < 6:
         return data
+    ja = lang_of(data) == "ja"
+    CTA_MID, CTA_END = (JA_CTA_MID, JA_CTA_END) if ja else (globals()["CTA_MID"], globals()["CTA_END"])
     strip = lambda c: c.update(narration=c["narration"].replace(" " + CTA_MID, "").replace(" " + CTA_END, "").rstrip())
     for c in imgs:
         strip(c)
@@ -470,6 +472,44 @@ def follow_rule(cast="", topic=""):
             + "[원본 영상 장면 설계도]")
 
 
+
+# ---------------- 말하는 언어 (한국어 / 일본어) ----------------
+_KANA = re.compile(r"[\u3040-\u30ff]")
+
+
+def is_ja(text):
+    """히라가나·가타카나가 들어 있으면 일본어"""
+    return bool(_KANA.search(text or ""))
+
+
+def lang_of(data):
+    """프로젝트 말하는 언어: 'ja' / 'ko' — 예전 대본은 대사 글자를 보고 판단"""
+    d = data or {}
+    if d.get("lang"):
+        return d["lang"]
+    txt = " ".join((c.get("line") or "") + (c.get("narration") or "") for c in d.get("cuts", []))
+    return "ja" if is_ja(txt) else "ko"
+
+
+LANG_EN = {"ko": "Korean", "ja": "Japanese"}
+JA_CTA_MID = "続きが気になる方は、チャンネル登録をお願いします。"
+JA_CTA_END = "最後まで見てくださって、ありがとうございました。チャンネル登録といいねで応援してくださいね。"
+LANG_KO = {"ko": "한국어", "ja": "일본어"}
+
+JA_RULE = ("[일본어 영상 — 위의 모든 규칙보다 우선] 시청자가 듣고 보는 글 — 대사(line·line2), 나레이션(narration), 제목(title_options), 설명(description), "
+           "고정 댓글(pinned_comment), 썸네일 문구(thumbnail) — 은 모두 일본 사람이 실제로 쓰는 자연스러운 일본어로 쓴다(번역투 금지, 친근한 です・ます체, 짧은 문장). "
+           "컷마다 line_ko·line2_ko·narration_ko 칸을 추가해 그 일본어의 한국어 뜻을 적는다(대표님 확인용 — 화면·목소리에는 안 씀). "
+           "글자 수: 8초 대사 컷은 일본어 35~45자(빠른 말투 채널은 최대 50자) — 위의 한국어 글자 수 기준 대신 이것을 따른다. 나레이션은 위 기준 글자 수의 약 80%. "
+           "'숫자는 한글로' 같은 한국어 표기 규칙은 무시하고, 숫자는 2027年·3つ처럼 일본식으로. "
+           "띠는 일본식 이름으로(ね・うし・とら・うさぎ・たつ・へび・うま・ひつじ・さる・とり・いぬ・いのしし — 일본은 돼지띠 대신 いのしし年). "
+           "사주는 '韓国式サジュ（四柱推命）', 오늘이 선녀는 'オヌリ仙女'로 부른다. 등장인물·장소가 한국이면 이름·장소는 한국 그대로 두고 말만 일본어로. "
+           "visual·speaker_en·characters·voices·setting·props 같은 영어 칸은 그대로 영어로 쓰고, voices에는 사람마다 'speaks natural fluent Japanese'를 넣는다. "
+           "tags는 일본어 해시태그용 단어로(쉼표 구분, 15개 안팎: 韓国占い, 四柱推命, サジュ, 占い 등 주제에 맞게).")
+
+JA_ONEULI_END = ("[마지막 멘트 — 일본어 영상, 위 규칙보다 우선] 마지막 컷은 '사주자판기'·사이트 주소를 말하지 않고 "
+                 "'生年月日だけで見る韓国式サジュ、無料鑑定はプロフィールのリンクから。'처럼 프로필 링크의 무료 감정으로 안내하며 끝낸다. "
+                 "관상 주제면 '写真1枚で見る韓国式AI観相は、プロフィールのリンクから。'로 끝낸다.")
+
 def write_script(cfg, channel, analysis="", topic="", follow=False, cast=""):
     from . import variety
     t_ = (topic or "").strip()
@@ -480,6 +520,8 @@ def write_script(cfg, channel, analysis="", topic="", follow=False, cast=""):
     data = _write_script(cfg, channel, analysis, topic, follow, cast)
     if card and isinstance(data, dict):
         data["variety"] = card
+    if isinstance(data, dict) and channel.get("lang") == "ja":
+        data["lang"] = "ja"
     return data
 
 
@@ -578,7 +620,7 @@ def expand_long(cfg, data, minutes, rules=None, log=print):
     have = sum(len(c.get("narration", "")) for g in groups for c in g["cuts"])
     if have >= target * 0.95:
         raise ValueError(f"이미 약 {long_minutes(data):.0f}분이라 늘릴 필요가 없어요.")
-    rules_txt = "\n".join("- " + r for r in (rules or []))
+    rules_txt = "\n".join("- " + r for r in (list(rules or []) + ([JA_RULE] if lang_of(data) == "ja" else [])))
     outline = " / ".join(g["title"] for g in groups)
 
     def grow(gi):
@@ -650,6 +692,8 @@ def dialog_ko(c):
     t = f"{c.get('speaker', '')} 말함: \"{c.get('line', '')}\""
     if (c.get("line2") or "").strip():
         t += f" → 이어서 {c.get('speaker2', '') or '상대'} 대답: \"{c['line2']}\""
+    if is_ja(t):
+        t += " (대사는 모두 자연스러운 일본어 발음으로, 따옴표 안 일본어 그대로 말함)"
     return t
 
 
@@ -682,7 +726,9 @@ def fix_short_lines(cfg, data):
     prompt = ("아래 영상 대사들이 8초 영상에 비해 너무 짧아서 빈 시간이 남습니다. 뜻·말투·감정은 그대로 두고, "
               "line과 line2(있으면)를 합쳐 띄어쓰기 포함 30~42자가 되게 자연스럽게 늘려 주세요. 한 사람 대사면 한마디 덧붙이고, "
               "상대가 받아치는 말(line2)을 새로 넣어 주고받게 만들어도 됩니다(그때 speaker2도). "
-              "돈·병원·내놔 같은 격한 말은 쓰지 마세요.\n" + json.dumps(items, ensure_ascii=False) +
+              "돈·병원·내놔 같은 격한 말은 쓰지 마세요.\n"
+              + ("[일본어 대사] 대사는 일본어 그대로 자연스러운 일본어로 늘리고, 길이는 일본어 35~45자로.\n" if lang_of(data) == "ja" else "")
+              + json.dumps(items, ensure_ascii=False) +
               '\nJSON 하나만: {"컷번호": {"line": "...", "line2": "", "speaker2": ""}, ...}')
     try:
         out = _json_from(_claude(cfg, prompt, max_tokens=2000))
@@ -736,6 +782,13 @@ def _split_story(text, size=2600):
 
 
 def script_from_text(cfg, channel, title, text):
+    data = _script_from_text(cfg, channel, title, text)
+    if isinstance(data, dict) and channel.get("lang") == "ja":
+        data["lang"] = "ja"
+    return data
+
+
+def _script_from_text(cfg, channel, title, text):
     """대표님 대본을 글 그대로 컷으로 나눔. 긴 대본(롱폼)은 장별로 나눠 동시에 처리 — 한 번에 하면 오래 걸리고 끊김."""
     parts = _split_story(text) if len(text) > 3500 else [text]
     if len(parts) <= 1:
@@ -763,7 +816,7 @@ def _script_from_text_one(cfg, channel, title, text, context="", fixed=None):
     fmt = channel.get("format", "shorts")
     prompt = f"""아래는 대표님이 직접 쓴 유튜브 영상 대본입니다. 글(대사·나레이션)은 한 글자도 바꾸지 말고 그대로 쓰면서,
 영상 자판기용 컷으로 나눠 주세요. 대사가 길면 컷을 여러 개로 나눠도 되지만 내용은 그대로 둡니다.
-
+{("[일본어 영상 — 위 문장보다 우선] 대본이 한국어면 내용·흐름·순서는 한 줄도 빼거나 보태지 말고, 대사·나레이션만 자연스러운 일본어로 옮겨 line·line2·narration에 쓰세요. 원래 한국어 글은 line_ko·line2_ko·narration_ko에 그대로 두세요. 대본이 이미 일본어면 그대로 쓰고 _ko 칸에 한국어 뜻을 적으세요. 제목·설명·태그·썸네일 문구도 일본어로." + chr(10)) if channel.get("lang") == "ja" else ""}
 [채널] {channel['name']}  (형식: {'가로 롱폼' if fmt == 'longform' else '세로 쇼츠'})
 [화면 규칙]
 {chr(10).join('- ' + r for r in channel['rules'] if '컷' in r or '화면' in r or 'visual' in r or '클로즈업' in r)}
@@ -1095,6 +1148,12 @@ def _tts_interactions(client, cfg, model, text, out_wav):
 
 
 def make_tts(cfg, text, out_wav):
+    if is_ja(text) and re.search(r"[가-힣]", cfg.get("tts_style") or ""):   # 일본어 나레이션: 한국어 말투 지시 대신 일본어 지시
+        cfg = dict(cfg, tts_style="落ち着いた自然な日本語のナレーション。はっきり、聞き取りやすく、少しドキドキ感を込めて。")
+    return _make_tts(cfg, text, out_wav)
+
+
+def _make_tts(cfg, text, out_wav):
     from google.genai import types
     client = _gclient(cfg)
     # 1순위: 새 방식 (3.8 TTS)

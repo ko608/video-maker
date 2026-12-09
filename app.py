@@ -379,7 +379,19 @@ if page == "① 분석·대본":
     chs = channels()
     ch_name = st.selectbox("우리 채널", list(chs))
     ch = dict(chs[ch_name])
-    if str(ch.get("id", "")).startswith("oneuli"):   # 오늘이 선녀: 올릴 곳에 따라 마지막 멘트만 바꿈
+    _lang = st.radio("🌏 말하는 언어", ["🇰🇷 한국어", "🇯🇵 일본어 (日本語)"], horizontal=True, key="vm_lang",
+                     help="일본어: 대사·나레이션·자막·제목·태그를 일본어로 쓰고, 칸마다 한국어 뜻을 같이 보여 줘요. 플로우·목소리도 일본어로 말해요.")
+    is_ja_ = _lang.startswith("🇯🇵")
+    if is_ja_:
+        ch["lang"] = "ja"
+        st.caption("🇯🇵 일본어 영상 — 대본 표에 '뜻(한국어)' 칸이 같이 나와요. 대표님이 한국어 대본을 넣으면 내용은 그대로 두고 일본어로 옮겨 줘요.")
+        if str(ch.get("id", "")).startswith("oneuli"):
+            up = dict(ch.get("upload", {}))
+            up["description_tail"] = "生年月日だけで見る韓国式サジュの無料鑑定は👉 sajujapangi.com/ja"
+            up["base_tags"] = "韓国占い,四柱推命,サジュ,韓国式サジュ,オヌリ仙女,占い,運勢,干支占い,相性占い,開運,韓国好き,推し活,shorts"
+            up["pinned_tail"] = "あなたの干支をコメントしてね💬 オヌリ仙女がひとこと占います"
+            ch["upload"] = up
+    if str(ch.get("id", "")).startswith("oneuli") and not is_ja_:   # 오늘이 선녀: 올릴 곳에 따라 마지막 멘트만 바꿈
         dest = st.radio("📍 어디에 올릴 영상인가요? (마지막 멘트가 달라져요)",
                         ["유튜브·인스타 — 사주자판기 사이트로", "네이버 클립 — 스마트스토어 상품으로"], horizontal=True, key="oneuli_dest")
         if dest.startswith("네이버"):
@@ -437,6 +449,8 @@ if page == "① 분석·대본":
                 f"[이번 길이 우선 적용] 전체 {n}컷: 홀수 컷(1·3·5…)은 대사 영상(모두 8초, 30~42자), 짝수 컷은 이미지 + 나레이션(90~130자). "
                 f"위 규칙의 '6컷'·'4컷 반전'은 무시하고, 큰 반전은 {twist}컷 무렵, 작은 반전·의문은 3컷마다 넣는다. "
                 "마지막 컷 나레이션 마무리 문장 규칙은 그대로 지킨다."]
+    if is_ja_:   # 일본어 규칙은 맨 뒤에 붙여서 앞의 한국어 글자 수·표기 규칙보다 우선
+        ch["rules"] = list(ch["rules"]) + [ai.JA_RULE] + ([ai.JA_ONEULI_END] if str(ch.get("id", "")).startswith("oneuli") else [])
     url = st.text_input("잘 되는 영상 유튜브 링크 (없으면 비워 두고 아래 주제만 써도 됩니다)", key="ref_url")
     vfile = st.file_uploader("📱 또는 영상 파일 올리기 — 인스타 릴스·네이버 클립·틱톡은 휴대폰에 저장한 mp4를 여기에",
                              type=["mp4", "mov", "m4v", "webm"], key="ref_video")
@@ -550,7 +564,8 @@ if page == "① 분석·대본":
         st.subheader("✍️ 대본 (칸을 눌러 바로 고칠 수 있어요)")
         cuts = st.data_editor(d["cuts"], num_rows="fixed", width="stretch",
                               column_config={"no": "컷", "chapter": "장", "kind": "종류(video/image)", "line": "대사",
-                                             "speaker": "누가", "speaker_en": "말하는 사람(영어)", "narration": "나레이션", "visual": "장면 묘사(영어)"})
+                                             "speaker": "누가", "speaker_en": "말하는 사람(영어)", "narration": "나레이션", "visual": "장면 묘사(영어)",
+                                             "line_ko": "대사 뜻(한국어)", "line2_ko": "받는 대사 뜻", "narration_ko": "나레이션 뜻(한국어)"})
         a, b = st.columns(2)
         title = a.selectbox("제목", d.get("title_options", ["제목"]))
         tags = b.text_input("태그 (한 줄)", d.get("tags", ""))
@@ -694,7 +709,7 @@ if page == "② 재료 만들기":
                         log(f"컷 {no}: 대사 영상 만드는 중 (1~3분)")
                         # 대사·말하는 사람을 맨 앞에 못 박기 (컷마다 대사가 같아지거나 엉뚱한 사람이 말하는 것 방지)
                         two = bool((c.get("line2") or "").strip())
-                        vprompt = (f"DIALOGUE — the ONLY words spoken in this 8-second clip, in Korean, exactly once, word for word: "
+                        vprompt = (f"DIALOGUE — the ONLY words spoken in this 8-second clip, in {ai.LANG_EN[ai.lang_of(data)]}, exactly once, word for word: "
                                    f"\"{c['line']}\". "
                                    f"SPEAKER: {c.get('speaker_en') or c.get('speaker','')}. "
                                    + (f"Then the other person replies, word for word: \"{c['line2']}\". SECOND SPEAKER: {c.get('speaker2_en') or c.get('speaker2','')}. "
@@ -872,6 +887,7 @@ if page == "② 재료 만들기":
             if c["kind"] == "video":
                 vid_lines.append(f"[v{int(c['no']):02d}] 8초 영상, {c.get('speaker_en') or c.get('speaker','')} 말함: \"{c['line']}\""
                                  + (f" → 이어서 {c.get('speaker2_en') or c.get('speaker2','상대')} 대답: \"{c['line2']}\"" if (c.get('line2') or '').strip() else "")
+                                 + (" / 대사는 따옴표 안 일본어 그대로, 자연스러운 일본어 발음으로 말함" if ai.is_ja(c.get("line")) else "")
                                  + " / 인물 옷·머리·얼굴은 고정표 그대로" + f" / 장면: {c['visual']} / {ai.acting(c, solo=str(data.get('channel','')).startswith('oneuli'))}" + " / 글자·자막 절대 넣지 말 것")
             else:
                 tagf = (lambda sl_: f"c{seq_no(data, sl_):02d}") if seqm else (lambda sl_: f"c{int(str(sl_).split('-')[0]):02d}" + (f"-{str(sl_).split('-')[1]}" if "-" in str(sl_) else ""))
@@ -1200,6 +1216,9 @@ if page == "② 재료 만들기":
             if c.get("chapter"):
                 l.markdown(f"**📖 {c['chapter']}**")
             l.write(ai.sub_text(c).replace("\n", "  \n") if c["kind"] == "video" else c.get("narration", ""))
+            _ko = (" / ".join(x for x in [c.get("line_ko"), c.get("line2_ko")] if x) if c["kind"] == "video" else c.get("narration_ko"))
+            if _ko:
+                l.caption(f"🇰🇷 뜻: {_ko}")
             if c["kind"] == "video":
                 # 플로우 영상은 짧게 — 시작 그림이 인물·배경을 이미 담고 있음 (긴 문구는 거절되기 쉬움)
                 flow = (f"첨부한 시작 그림에서 이어지는 {ratio_ko} {ai.video_seconds_for(c.get('line'))}초 영상. {c['visual']}\n"

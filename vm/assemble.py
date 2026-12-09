@@ -14,9 +14,30 @@ def _brighten(img):
     return ImageEnhance.Color(img).enhance(1.05)
 
 
-def thumb_font(cfg):
-    """썸네일은 아주 굵은 글씨(Noto Sans KR Black)로 — 프로그램 폴더에 같이 들어 있음"""
-    f = Path(__file__).resolve().parent.parent / "fonts" / "NotoSansKR-Black-subset.otf"
+_FONTS = Path(__file__).resolve().parent.parent / "fonts"
+_KANA = re.compile(r"[\u3040-\u30ff]")
+
+
+def is_ja(text):
+    return bool(_KANA.search(text or ""))
+
+
+def ja_font():
+    """일본어(히라가나·가타카나) 글씨 — 한글 글꼴에는 일본 글자가 없어서 따로"""
+    f = _FONTS / "NotoSansJP-Black-subset.otf"
+    if f.exists():
+        return str(f)
+    for w in ["C:/Windows/Fonts/YuGothB.ttc", "C:/Windows/Fonts/meiryob.ttc", "C:/Windows/Fonts/msgothic.ttc"]:
+        if Path(w).exists():
+            return w
+    return None
+
+
+def thumb_font(cfg, text=""):
+    """썸네일은 아주 굵은 글씨(Noto Sans KR Black)로 — 프로그램 폴더에 같이 들어 있음. 일본어면 일본어 글꼴"""
+    if is_ja(text) and ja_font():
+        return ja_font()
+    f = _FONTS / "NotoSansKR-Black-subset.otf"
     return str(f) if f.exists() else cfg["font_path"]
 
 
@@ -71,6 +92,8 @@ def split_chunks(text, limit=13):
     text = fix_jamo(text)
     if "\n" in (text or "").strip():
         return [c for part in text.strip().split("\n") for c in split_chunks(part, limit)]
+    if is_ja(text):
+        return _split_ja(text, limit)
     text = re.sub(r"\s+", " ", (text or "").strip())
     if not text:
         return []
@@ -102,10 +125,53 @@ def split_chunks(text, limit=13):
     return out
 
 
+def _split_ja(text, limit=13):
+    """일본어 자막: 띄어쓰기가 없어서 문장부호(。、！？)에서 먼저 끊고, 길면 글자 수로 고르게 나눔"""
+    text = re.sub(r"\s+", "", (text or "").strip())
+    if not text:
+        return []
+    lim = max(8, round(limit * 0.8))           # 일본어는 글자가 모두 넓어서(한 줄 약 10자) 한글보다 조금 적게
+    parts = [p for p in re.split(r"(?<=[。！？!?…、])", text) if p]
+    out, cur = [], ""
+    for ptxt in parts:
+        if cur and len(cur) + len(ptxt) > lim:
+            out.append(cur); cur = ""
+        cur += ptxt
+        if re.search(r"[。！？!?…]$", cur):
+            out.append(cur); cur = ""
+    if cur:
+        out.append(cur)
+    res = []
+    def cut_at(o):                             # 가운데 가까운 조사(が・を・は・に…) 뒤에서 끊기 — 한자 단어 중간을 자르지 않게
+        mid = len(o) / 2
+        best = None
+        for i in range(3, len(o) - 2):
+            if o[i - 1] in "がをはにでとのもへやよねか" and (o[i - 1] in "はを" or not ("\u3040" <= o[i] <= "\u309f")):   # 조사 뒤가 히라가나면 말 중간(上がり 등) — は・を는 거의 늘 조사
+                if best is None or abs(i - mid) < abs(best - mid):
+                    best = i
+        return best if best and abs(best - mid) <= len(o) * 0.3 else -(-len(o) // 2)
+    def pieces(o):                             # 문장부호 없이 긴 덩어리는 조사 뒤에서 나눔 (나눈 조각도 길면 또 나눔)
+        if len(o) <= lim:
+            return [o]
+        k = cut_at(o)
+        return pieces(o[:k]) + pieces(o[k:])
+    for o0 in out:
+        ps_ = pieces(o0)
+        for o in ps_[:-1]:
+            res.append(o)
+        o = ps_[-1]
+        if o:
+            if res and len(o) <= 3 and not re.search(r"[。！？!?…]$", res[-1]):
+                res[-1] += o                   # 2~3글자 꼬리가 혼자 남지 않게
+            else:
+                res.append(o)
+    return res
+
+
 def subtitle_png(text, out_path, cfg):
     size = int(cfg.get("subtitle_size", 92))
     font = None
-    for fp in [cfg.get("font_path"), str(Path(__file__).resolve().parent.parent / "fonts" / "NotoSansKR-Black-subset.otf")]:
+    for fp in ([ja_font()] if is_ja(text) else []) + [cfg.get("font_path"), str(_FONTS / "NotoSansKR-Black-subset.otf")]:
         try:
             font = ImageFont.truetype(fp, size); break
         except Exception:
@@ -312,7 +378,7 @@ def assemble(project: Path, cuts, cfg, music=None, log=print, durs=None):
 # ---------------- 썸네일 (사진 꽉 차게 + 큰 글씨 겹치기) ----------------
 def thumbnail_wide(project: Path, lines, photo, cfg, out_name="썸네일_A.jpg"):
     """롱폼(가로) 썸네일: 사진 꽉 차게, 글씨는 얼굴 아래(화면 아래쪽)에 흰·노란 큰 글씨 2줄"""
-    font_path = thumb_font(cfg)
+    font_path = thumb_font(cfg, " ".join(map(str, lines or [])))
     f = lambda sz: ImageFont.truetype(font_path, sz)
     TW, TH = 1280, 720
     if photo and Path(photo).exists():
@@ -357,7 +423,7 @@ def thumbnail_wide(project: Path, lines, photo, cfg, out_name="썸네일_A.jpg")
 
 def thumbnail_panel(project: Path, lines, photo, cfg, out_name="썸네일_B.jpg"):
     """롱폼(가로) 썸네일: 왼쪽 밝은 황금색 글씨판 + 오른쪽 장면 사진"""
-    font_path = thumb_font(cfg)
+    font_path = thumb_font(cfg, " ".join(map(str, lines or [])))
     f = lambda sz: ImageFont.truetype(font_path, sz)
     TW, TH = 1280, 720
     PW = 460                                   # 왼쪽 글씨판 너비 (사진 넓게)
@@ -416,7 +482,7 @@ def thumbnail_panel(project: Path, lines, photo, cfg, out_name="썸네일_B.jpg"
 
 def thumbnail_tall_low(project: Path, lines, photo, cfg, out_name="썸네일_A.jpg"):
     """쇼츠(세로) 썸네일 A: 사진 꽉 차게, 얼굴 아래(화면 60~80% 높이)에 흰·노란 큰 글씨 2줄"""
-    font_path = thumb_font(cfg)
+    font_path = thumb_font(cfg, " ".join(map(str, lines or [])))
     f = lambda sz: ImageFont.truetype(font_path, sz)
     TW, TH = 1080, 1920
     if photo and Path(photo).exists():
@@ -477,7 +543,7 @@ def thumbnails(project: Path, lines, photos, cfg):
 def thumbnail(project: Path, lines, photo, cfg):
     if W > H:
         return thumbnail_wide(project, lines, photo, cfg, "썸네일.jpg")
-    font_path = thumb_font(cfg)
+    font_path = thumb_font(cfg, " ".join(map(str, lines or [])))
     f = lambda sz: ImageFont.truetype(font_path, sz)
     img = None
     if photo and Path(photo).exists() and Path(photo).suffix.lower() in (".png", ".jpg", ".jpeg", ".webp"):
