@@ -884,7 +884,10 @@ if page == "② 재료 만들기":
         for c in data["cuts"]:
             if only_missing and cut_file(p, int(c["no"])):
                 continue
-            if c["kind"] == "video":
+            if c["kind"] == "video" and ai.is_ja(c.get("line")):   # 일본어 대사는 영어 문구로 (한국어 문구면 한국어로 말해 버림)
+                vid_lines.append(f"[v{int(c['no']):02d}] " + ai.flow_video_ja(c, data.get("characters", ""), solo=str(data.get('channel','')).startswith('oneuli'),
+                                                                               ratio="horizontal 16:9" if fmt == "longform" else "vertical 9:16").replace("\n", " / "))
+            elif c["kind"] == "video":
                 vid_lines.append(f"[v{int(c['no']):02d}] 8초 영상, {c.get('speaker_en') or c.get('speaker','')} 말함: \"{c['line']}\""
                                  + (f" → 이어서 {c.get('speaker2_en') or c.get('speaker2','상대')} 대답: \"{c['line2']}\"" if (c.get('line2') or '').strip() else "")
                                  + (" / 대사는 따옴표 안 일본어 그대로, 자연스러운 일본어 발음으로 말함" if ai.is_ja(c.get("line")) else "")
@@ -1221,7 +1224,11 @@ if page == "② 재료 만들기":
                 l.caption(f"🇰🇷 뜻: {_ko}")
             if c["kind"] == "video":
                 # 플로우 영상은 짧게 — 시작 그림이 인물·배경을 이미 담고 있음 (긴 문구는 거절되기 쉬움)
-                flow = (f"첨부한 시작 그림에서 이어지는 {ratio_ko} {ai.video_seconds_for(c.get('line'))}초 영상. {c['visual']}\n"
+                if ai.is_ja(c.get("line")):   # 일본어 대사: 한국어 문구면 플로우가 한국어로 말해 버려서 영어 문구로
+                    flow = ai.flow_video_ja(c, data.get("characters", ""), solo=str(data.get('channel','')).startswith('oneuli'),
+                                            seconds=ai.video_seconds_for(c.get('line')), ratio="horizontal 16:9" if fmt == "longform" else "vertical 9:16")
+                else:
+                  flow = (f"첨부한 시작 그림에서 이어지는 {ratio_ko} {ai.video_seconds_for(c.get('line'))}초 영상. {c['visual']}\n"
                         + (f"인물 고정표(옷 색·머리 모양·얼굴 그대로, 절대 바꾸지 말 것): {data['cast']}. " if (data.get('cast') or '').strip() else "인물은 기준 그림과 똑같이(옷 색·머리 모양·얼굴 그대로). ") + "\n"
                         f"{ai.dialog_ko(c)}\n"
                         + ("두 사람만 차례로 말하고(동시에 말하지 않음) 다른 사람은 말하지 않음. 어깨 너머 투샷으로 두 얼굴이 가깝고 또렷하게. "

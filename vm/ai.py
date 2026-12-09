@@ -697,6 +697,26 @@ def dialog_ko(c):
     return t
 
 
+def flow_video_ja(c, characters="", solo=False, seconds=8, ratio="vertical 9:16"):
+    """일본어 대사 컷의 플로우 문구 — 한국어 문구면 플로우가 한국어로 바꿔 말해서, 영어로 쓰고 맨 앞에 '일본어로만' 못 박음"""
+    sp = c.get("speaker_en") or c.get("speaker", "") or "the speaker"
+    t = ("LANGUAGE: JAPANESE ONLY. Every spoken word in this clip is natural, fluent Japanese (standard Tokyo accent). "
+         "Do NOT speak Korean. Do NOT translate the lines.\n"
+         f"{seconds}-second {ratio} video continuing from the attached start image. {c.get('visual', '')}\n"
+         f"SPOKEN JAPANESE LINE — say it exactly as written, word for word, once: {sp} says 「{c.get('line', '')}」")
+    if (c.get("line2") or "").strip():
+        sp2 = c.get("speaker2_en") or c.get("speaker2", "") or "the other person"
+        t += (f"\nThen {sp2} replies in Japanese, word for word: 「{c['line2']}」. Only these two speak, taking turns, never at the same time. "
+              "Over-the-shoulder two-shot, both faces close and sharp.")
+    else:
+        t += "\nNo one else speaks. Extreme close-up of the speaker's face (the face fills most of the frame, pupils sharp)."
+    if characters:
+        t += f"\nKeep every person exactly as in the start image and reference (same face, hair, hair ornament, clothes and colors): {characters}"
+    t += ("\n" + acting(c, en=True, solo=solo) + " Detailed facial expressions (eyebrows, eyes, mouth corners), big expressive hand gestures. "
+          "Bright, cheerful daylight. ABSOLUTELY NO TEXT: no subtitles, no captions, no letters on screen.")
+    return t
+
+
 SHORT_LINE = 28   # 8초 영상에 이보다 짧으면 빈 시간이 남음
 
 
