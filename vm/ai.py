@@ -241,7 +241,7 @@ SCRIPT_PROMPT = """당신은 조회수가 잘 나오는 한국 유튜브 스토�
  "setting": "고정 배경(영어, 이야기 전체 장소는 1~2곳만 — 장면마다 다른 방·다른 집으로 바뀌지 않게): 예) the same bright modern hanok-style living room with paper lattice sliding doors, a long low wooden table, warm daylight",
  "props": "이야기의 열쇠 물건(영어, 장면마다 모양·색·크기가 똑같이 보이게 아주 구체적으로; 없으면 빈칸): 예) an old palm-sized off-white ceramic rice bowl with one dark crack line on the rim and faint brown stains",
  "cuts": [
-  {{"no": 1, "kind": "video", "line": "대사(따옴표 없이 — 8초 영상, 띄어쓰기 포함 30~42자. 두 사람이 주고받으면 먼저 말하는 사람 몫만)", "speaker": "누가 누구에게", "speaker_en": "English: ONLY the person who speaks + look, e.g. the daughter-in-law (woman in her 30s, ponytail, beige cardigan)", "line2": "(선택) 같은 8초 안에 상대가 받아치는 대사 — 없으면 빈칸. line+line2 합쳐 30~42자", "speaker2": "(line2가 있을 때) 받아치는 사람", "speaker2_en": "(line2가 있을 때) English: the second speaker + look", "acting": "이 대사의 감정 강도·말투·몸동작 한 줄(예: 참다가 폭발하듯 목소리가 커지며 서류를 탁 내려놓는다 / 떨리는 목소리로 천천히, 끝에 울컥)", "acting_en": "same in English", "narration": "", "visual": "영어 장면 묘사: 말하는 사람 얼굴을 아주 가깝게(얼굴이 화면을 거의 채움, 눈동자까지 또렷), 상대는 뒤에 작고 흐리게"}},
+  {{"no": 1, "kind": "video", "line": "대사(따옴표 없이 — 8초 영상, 띄어쓰기 포함 22~32자. 두 사람이 주고받으면 먼저 말하는 사람 몫만)", "speaker": "누가 누구에게", "speaker_en": "English: ONLY the person who speaks + look, e.g. the daughter-in-law (woman in her 30s, ponytail, beige cardigan)", "line2": "(선택) 같은 8초 안에 상대가 받아치는 대사 — 없으면 빈칸. line+line2 합쳐 22~32자", "speaker2": "(line2가 있을 때) 받아치는 사람", "speaker2_en": "(line2가 있을 때) English: the second speaker + look", "acting": "이 대사의 감정 강도·말투·몸동작 한 줄(예: 참다가 폭발하듯 목소리가 커지며 서류를 탁 내려놓는다 / 떨리는 목소리로 천천히, 끝에 울컥)", "acting_en": "same in English", "narration": "", "visual": "영어 장면 묘사: 말하는 사람 얼굴을 아주 가깝게(얼굴이 화면을 거의 채움, 눈동자까지 또렷), 듣는 상대는 카메라 앞쪽에 어깨·뒷머리만 걸쳐 보이게(over-the-shoulder, 두 사람이 마주 봄 — 상대가 말하는 사람 뒤에 서 있으면 안 됨)"}},
   {{"no": 2, "kind": "image", "line": "", "speaker": "", "narration": "나레이션 90~130자", "visual": "영어: 나레이션 앞부분 내용에 맞는 화면", "shots": ["영어: 나레이션 가운데 내용에 맞는 화면(그 사람의 반응 얼굴 또는 그 순간의 음식·물건)", "영어: 나레이션 끝부분 내용에 맞는 화면"]}}
  ]
 }}
@@ -288,7 +288,7 @@ LONG_SCRIPT_PROMPT = """당신은 시청자가 20~30분 동안 한 번도 넘기
  "setting": "고정 배경(영어, 이야기 전체 장소는 1~2곳만 — 장면마다 다른 방·다른 집으로 바뀌지 않게): 예) the same bright modern hanok-style living room with paper lattice sliding doors, a long low wooden table, warm daylight",
  "props": "이야기의 열쇠 물건(영어, 장면마다 모양·색·크기가 똑같이 보이게 아주 구체적으로; 없으면 빈칸): 예) an old palm-sized off-white ceramic rice bowl with one dark crack line on the rim and faint brown stains",
  "opening": [
-  {{"line": "첫 장면 대사(8초 영상, 30~42자, 갈등이 바로 터지는 말 — 주고받으면 먼저 말하는 사람 몫)", "line2": "(선택) 상대가 받아치는 말", "speaker2": "", "speaker2_en": "", "speaker": "누가 누구에게", "speaker_en": "English: ONLY the person who speaks — role + look, NO name (e.g. the new team leader, man in his 30s, grey suit)", "acting": "감정 강도·말투·몸동작 한 줄(평범한 말투 금지)", "acting_en": "same in English", "visual": "영어 드라마 장면: 말하는 사람 얼굴을 아주 가깝게(얼굴이 화면을 거의 채움, 눈동자까지 또렷)"}}
+  {{"line": "첫 장면 대사(8초 영상, 22~32자, 갈등이 바로 터지는 말 — 주고받으면 먼저 말하는 사람 몫)", "line2": "(선택) 상대가 받아치는 말", "speaker2": "", "speaker2_en": "", "speaker": "누가 누구에게", "speaker_en": "English: ONLY the person who speaks — role + look, NO name (e.g. the new team leader, man in his 30s, grey suit)", "acting": "감정 강도·말투·몸동작 한 줄(평범한 말투 금지)", "acting_en": "same in English", "visual": "영어 드라마 장면: 말하는 사람 얼굴을 아주 가깝게(얼굴이 화면을 거의 채움, 눈동자까지 또렷)"}}
  ],
  "chapters": [
   {{"title": "장 제목(짧게)", "cuts": [
@@ -296,10 +296,10 @@ LONG_SCRIPT_PROMPT = """당신은 시청자가 20~30분 동안 한 번도 넘기
   ]}}
  ]
 }}
-opening은 영상 맨 앞 '대사 영상' {nopen}개(각 8초, 30~42자, 주고받기 가능) — 이야기의 가장 강렬한 갈등 순간을 먼저 보여 주고, 1장 나레이션이 '모든 일은 그날 아침부터 시작됐습니다'처럼 이어받게.
+opening은 영상 맨 앞 '대사 영상' {nopen}개(각 8초, 22~32자, 주고받기 가능) — 이야기의 가장 강렬한 갈등 순간을 먼저 보여 주고, 1장 나레이션이 '모든 일은 그날 아침부터 시작됐습니다'처럼 이어받게.
 chapters는 {nchap}개, 전체 cuts는 {ncuts}개 안팎(장마다 비슷하게). 장마다 컷 가운데 정확히 {nvid}개는 kind "video"(8초 대사 영상)로, 나머지는 kind "image"로 쓰세요.
 video 컷은 그 장에서 감정이 가장 터지는 순간(말다툼이 폭발하는 말, 진실을 말하는 말, 장 끝 절벽 직전의 한마디)에 넣고, 한 장 안에서 두 video 컷이 붙어 있지 않게 떨어뜨리세요.
-video 컷 형식: {{"kind": "video", "line": "대사 30~42자(띄어쓰기 포함, 따옴표 없이)", "line2": "(선택) 받아치는 말", "speaker": "누가 누구에게", "speaker_en": "English: ONLY the speaker — role + look, NO name", "speaker2": "", "speaker2_en": "", "acting": "감정 강도·말투·몸동작 한 줄(평범한 말투 금지)", "acting_en": "same in English", "visual": "영어: 말하는 사람 얼굴 아주 가까운 클로즈업 + 표정·몸짓 — 배경은 setting에 적은 그 장소 그대로"}}
+video 컷 형식: {{"kind": "video", "line": "대사 22~32자(띄어쓰기 포함, 따옴표 없이)", "line2": "(선택) 받아치는 말", "speaker": "누가 누구에게", "speaker_en": "English: ONLY the speaker — role + look, NO name", "speaker2": "", "speaker2_en": "", "acting": "감정 강도·말투·몸동작 한 줄(평범한 말투 금지)", "acting_en": "same in English", "visual": "영어: 말하는 사람 얼굴 아주 가까운 클로즈업 + 표정·몸짓 — 배경은 setting에 적은 그 장소 그대로"}}
 video 컷의 대사는 바로 앞뒤 image 컷 나레이션과 자연스럽게 이어져야 합니다(같은 말을 나레이션에서 되풀이하지 말 것). 그림은 그 순간 이야기에 딱 맞는 장면으로.
 image 컷 나레이션은 200~260자를 꼭 지켜 전체 길이를 맞추세요(전체 나레이션 합계 = 목표 분 × 약 390자).
 [인물·연기 원칙] 등장인물은 될 수 있으면 최소로 — 이야기 전체에 2명(많아야 3명), 한 장면에는 한 사람 위주. 대사(video) 컷 visual에는 아주 가까운 클로즈업과 함께 세밀한 표정 연기(눈썹·눈빛·입꼬리가 감정에 따라 바뀜)와 큰 몸짓(손바닥을 펴 보이기, 몸을 앞으로 기울이기, 놀라 손으로 입 가리기, 손가락으로 짚어 보이기 등)을 영어로 구체적으로 적으세요. 대사(video) 컷은 말하는 사람 얼굴 클로즈업, 나레이션(image) 컷은 나레이션 내용에 딱 맞는 상대방의 반응이나 그 순간의 분위기(음식·물건·자리) — 엉뚱한 장면 금지. visual은 영화처럼 멀고 웅장한 화면이 아니라 '한국 TV 드라마' 화면처럼: 인물 중심, 대화하는 두 사람(투샷), 어깨 너머로 상대 얼굴(오버숄더), 말 듣는 사람의 반응 클로즈업, 열쇠 물건·그 장소 소품 클로즈업. 멀리서 찍은 장면·풍경만 있는 장면 금지. [볼거리 원칙] 모든 그림에는 눈이 가는 볼거리가 하나 있어야 합니다: 감정이 터진 얼굴(눈물 고인 눈, 깜짝 놀란 눈, 떨리는 입술, 활짝 웃는 얼굴, 굳은 표정) 또는 이야기의 열쇠가 되는 물건·음식의 아주 가까운 클로즈업(그 이야기의 열쇠 물건을 손에 꼭 쥔 모습 등 — 예시를 그대로 따라 쓰지 말고 이번 이야기 물건으로). 무표정하게 앉아 있는 사람, 사람 없는 빈 가게·부엌, 손님이 여럿 보이는 가게 전경은 쓰지 마세요. visual에 그 순간의 표정을 꼭 영어로 적으세요(e.g. eyes welling with tears, stunned wide eyes).
@@ -412,10 +412,11 @@ ACTION_BEATS = [
     ("떨리는 손으로 물건을 내밀며 울컥함", "holds out the object with trembling hands, choking up"),
     ("말을 멈추고 숨을 몰아쉰 뒤 마지막 말을 또박또박", "pauses, takes a sharp breath, then says the last words slowly and clearly"),
 ]
-DELIVERY_KO = ("말투는 평범한 대화가 아니라 드라마 클라이맥스처럼: 감정을 실어 목소리 크기와 빠르기가 문장 안에서 바뀌고, "
-               "핵심 단어에 힘을 주고, 말 사이 짧은 숨과 멈춤. 듣는 사람도 굳거나 눈이 커지는 등 바로 반응.")
-DELIVERY_EN = ("Delivery like a TV drama climax, not a calm chat: strong emotion, the volume and pace rise and fall within the line, "
-               "stress on key words, short breaths and pauses between phrases; the listener visibly reacts (freezes, eyes widen).")
+DELIVERY_KO = ("말투는 평범한 대화가 아니라 드라마 클라이맥스처럼 감정을 싣고 핵심 단어에 힘을 주되, 한 글자 한 글자 또박또박 또렷하게(빨리 몰아치거나 뭉개지 않게), "
+               "한 사람씩 말하고 말이 겹치지 않게, 배경음악·효과음 없이. 듣는 사람은 카메라 앞 어깨 너머로 마주 보며 굳거나 눈이 커지는 등 바로 반응.")
+DELIVERY_EN = ("Delivery like a TV drama climax, not a calm chat: strong emotion and stress on key words, but EVERY WORD CLEARLY ARTICULATED at a normal pace "
+               "(never rushed or mumbled), one speaker at a time with no overlapping voices, no background music or sound effects; "
+               "the listener is in the foreground (over-the-shoulder, facing the speaker) and visibly reacts (freezes, eyes widen).")
 
 
 def acting(c, en=False, solo=False):
@@ -499,7 +500,7 @@ LANG_KO = {"ko": "한국어", "ja": "일본어"}
 JA_RULE = ("[일본어 영상 — 위의 모든 규칙보다 우선] 시청자가 듣고 보는 글 — 대사(line·line2), 나레이션(narration), 제목(title_options), 설명(description), "
            "고정 댓글(pinned_comment), 썸네일 문구(thumbnail) — 은 모두 일본 사람이 실제로 쓰는 자연스러운 일본어로 쓴다(번역투 금지, 친근한 です・ます체, 짧은 문장). "
            "컷마다 line_ko·line2_ko·narration_ko 칸을 추가해 그 일본어의 한국어 뜻을 적는다(대표님 확인용 — 화면·목소리에는 안 씀). "
-           "글자 수: 8초 대사 컷은 일본어 35~45자(빠른 말투 채널은 최대 50자) — 위의 한국어 글자 수 기준 대신 이것을 따른다. 나레이션은 위 기준 글자 수의 약 80%. "
+           "글자 수: 8초 대사 컷은 일본어 26~36자(빠른 말투 채널은 최대 40자) — 위의 한국어 글자 수 기준 대신 이것을 따른다. 나레이션은 위 기준 글자 수의 약 80%. "
            "'숫자는 한글로' 같은 한국어 표기 규칙은 무시하고, 숫자는 2027年·3つ처럼 일본식으로. "
            "띠는 일본식 이름으로(ね・うし・とら・うさぎ・たつ・へび・うま・ひつじ・さる・とり・いぬ・いのしし — 일본은 돼지띠 대신 いのしし年). "
            "사주는 '韓国式サジュ（四柱推命）', 오늘이 선녀는 'オヌリ仙女'로 부른다. 등장인물·장소가 한국이면 이름·장소는 한국 그대로 두고 말만 일본어로. "
@@ -551,7 +552,7 @@ def _write_script(cfg, channel, analysis="", topic="", follow=False, cast=""):
                 cont = _json_from(_claude(cfg, "아래는 대사로만 이어지는 쇼츠 드라마 대본입니다. 컷이 모자라 결말이 빠졌어요.\n"
                     + "\n".join(f"{c.get('no')}. {c.get('speaker','')}: {c.get('line','')}" for c in have)
                     + f"\n\n등장인물: {data.get('characters','')}\n이어서 {need}컷을 더 써서 결말을 완성하세요: 숨은 이유가 드러나는 결정적 한마디 → 상대의 감정 반응 → 열쇠 물건·음식이 다시 나오며 바뀐 모습 → 여운 있는 마무리 한마디. "
-                    + "앞 컷과 같은 형식(kind \"video\", speaker, speaker_en, line 30~42자(8초, 주고받으면 line2·speaker2·speaker2_en도), visual 영어)으로, 아래 JSON 하나만: {\"cuts\": [...]}", max_tokens=4000))
+                    + "앞 컷과 같은 형식(kind \"video\", speaker, speaker_en, line 22~32자(8초, 주고받으면 line2·speaker2·speaker2_en도), visual 영어)으로, 아래 JSON 하나만: {\"cuts\": [...]}", max_tokens=4000))
                 for c in cont.get("cuts", [])[:need]:
                     c["kind"] = "video"; c["no"] = len(have) + 1; have.append(c)
                 data["cuts"] = have
@@ -726,7 +727,7 @@ def translate_script_ja(cfg, data):
     src = {"title_options": data.get("title_options") or [data.get("title", "")], "description": data.get("description", ""),
            "pinned_comment": data.get("pinned_comment", ""), "thumbnail": data.get("thumbnail", []), "cuts": cuts}
     prompt = ("아래 한국어 영상 대본을 일본 시청자용으로 옮겨 주세요. 뜻·흐름·순서는 그대로, 말투는 일본 사람이 실제로 쓰는 자연스럽고 친근한 です・ます체 "
-              "(번역투 금지, 짧은 문장). 8초 대사(line+line2)는 일본어 35~50자. 나레이션은 같은 길이로. "
+              "(번역투 금지, 짧은 문장). 8초 대사(line+line2)는 일본어 26~40자. 나레이션은 같은 길이로. "
               "띠는 일본식(うさぎ年, いのしし年 …), 사주는 '韓国式サジュ（四柱推命）', 오늘이 선녀는 'オヌリ仙女'. "
               "'사주자판기에서 확인해 보세요' 같은 마지막 안내는 '…はプロフィールのリンクから' 식으로 프로필 링크 안내로 바꾸고 사이트 이름은 말하지 않음. "
               "돈·병원 같은 격한 말은 財運 등 부드러운 말로. '사진 한 장으로 관상을 본다' 같은 말은 빼고 'もっと詳しく知りたい方は、プロフィールのリンクからどうぞ。'로. 빈 칸은 빈 칸 그대로. "
@@ -755,7 +756,7 @@ def translate_script_ja(cfg, data):
     return data
 
 
-SHORT_LINE = 28   # 8초 영상에 이보다 짧으면 빈 시간이 남음
+SHORT_LINE = 20   # 8초 영상에 이보다 짧으면 빈 시간이 남음
 
 
 def fill_locks(cfg, data):
@@ -776,16 +777,16 @@ def fill_locks(cfg, data):
 
 
 def fix_short_lines(cfg, data):
-    """짧은 대사를 뜻은 그대로 두고 30~42자로 늘림 (8초 영상에 빈 시간이 안 남게)"""
+    """짧은 대사를 뜻은 그대로 두고 22~32자로 늘림 (8초 영상에 빈 시간이 안 남게)"""
     short = [c for c in data.get("cuts", []) if c.get("kind") == "video" and 0 < len(full_line(c)) < SHORT_LINE]
     if not short:
         return data
     items = {str(c["no"]): {"line": c.get("line", ""), "line2": c.get("line2", ""), "speaker": c.get("speaker", ""), "speaker2": c.get("speaker2", "")} for c in short}
     prompt = ("아래 영상 대사들이 8초 영상에 비해 너무 짧아서 빈 시간이 남습니다. 뜻·말투·감정은 그대로 두고, "
-              "line과 line2(있으면)를 합쳐 띄어쓰기 포함 30~42자가 되게 자연스럽게 늘려 주세요. 한 사람 대사면 한마디 덧붙이고, "
+              "line과 line2(있으면)를 합쳐 띄어쓰기 포함 22~32자가 되게 자연스럽게 늘려 주세요. 한 사람 대사면 한마디 덧붙이고, "
               "상대가 받아치는 말(line2)을 새로 넣어 주고받게 만들어도 됩니다(그때 speaker2도). "
               "돈·병원·내놔 같은 격한 말은 쓰지 마세요.\n"
-              + ("[일본어 대사] 대사는 일본어 그대로 자연스러운 일본어로 늘리고, 길이는 일본어 35~45자로.\n" if lang_of(data) == "ja" else "")
+              + ("[일본어 대사] 대사는 일본어 그대로 자연스러운 일본어로 늘리고, 길이는 일본어 26~36자로.\n" if lang_of(data) == "ja" else "")
               + json.dumps(items, ensure_ascii=False) +
               '\nJSON 하나만: {"컷번호": {"line": "...", "line2": "", "speaker2": ""}, ...}')
     try:
@@ -795,7 +796,7 @@ def fix_short_lines(cfg, data):
             if isinstance(o, str):
                 o = {"line": o}
             new = {"line": str(o.get("line", "")).strip().strip('"'), "line2": str(o.get("line2", "")).strip().strip('"')}
-            if new["line"] and SHORT_LINE <= len((new["line"] + " " + new["line2"]).strip()) <= 50:
+            if new["line"] and SHORT_LINE <= len((new["line"] + " " + new["line2"]).strip()) <= 36:
                 c["line"], c["line2"] = new["line"], new["line2"]
                 if new["line2"] and o.get("speaker2"):
                     c["speaker2"] = str(o["speaker2"])
