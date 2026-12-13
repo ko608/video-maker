@@ -147,13 +147,31 @@ def seq_no(data, slot):
         return None
 
 
+def vseq_list(data):
+    """대사 영상 컷 번호를 차례대로 [1, 5, 7 …] → 영상 번호 v01, v02, v03 …"""
+    return [int(c["no"]) for c in data.get("cuts", []) if c["kind"] == "video"]
+
+
+def vtag(data, no):
+    """컷 번호 → 플로우 영상 이름. 새 프로젝트(vnaming=seq)는 v01, v02 … 차례로, 예전 프로젝트는 컷 번호 그대로"""
+    no = int(no)
+    if data.get("vnaming") == "seq":
+        lst = vseq_list(data)
+        if no in lst:
+            return f"v{lst.index(no) + 1:02d}"
+    return f"v{no:02d}"
+
+
 def slot_of(name, data):
     """파일 이름 → 자리. 차례 번호 방식(c01, c02 …)이면 번호를 자리로 바꿔 줌"""
     sl = slot_from_name(name)
-    if sl is None or data.get("naming") != "seq":
-        return sl
     import re as _re
     m_ = _re.search(r"(?<![a-z0-9])([cv])[_\- ]?\d", Path(name).stem.lower())
+    if sl is not None and isinstance(sl, int) and m_ and m_.group(1) == "v" and data.get("vnaming") == "seq":   # v03 → 세 번째 대사 영상 컷
+        lst = vseq_list(data)
+        return lst[sl - 1] if 1 <= sl <= len(lst) else None
+    if sl is None or data.get("naming") != "seq":
+        return sl
     if isinstance(sl, int) and m_ and m_.group(1) == "c":
         lst = seq_slots(data)
         if 1 <= sl <= len(lst):
@@ -580,7 +598,7 @@ if page == "① 분석·대본":
             data = dict(d, cuts=list(cuts), title=title, tags=tags, description=desc, pinned_comment=pinned,
                         thumbnail=[x.strip() for x in th.split("|")], characters=chars,
                         channel=st.session_state.get("draft_channel", ch["id"]),
-                        analysis=st.session_state.get("analysis", ""))
+                        analysis=st.session_state.get("analysis", ""), naming="seq", vnaming="seq")   # 그림 c01, c02 … · 영상 v01, v02 … 차례 번호
             save_script(p, data)
             st.success(f"저장했어요 → ② 재료 만들기 탭으로 가세요. (폴더: {p.name})")
 
@@ -900,10 +918,10 @@ if page == "② 재료 만들기":
             if only_missing and cut_file(p, int(c["no"])):
                 continue
             if c["kind"] == "video" and ai.is_ja(c.get("line")):   # 일본어 대사는 영어 문구로 (한국어 문구면 한국어로 말해 버림)
-                vid_lines.append(f"[v{int(c['no']):02d}] " + ai.flow_video_ja(c, data.get("characters", ""), solo=str(data.get('channel','')).startswith('oneuli'),
+                vid_lines.append(f"[{vtag(data, c['no'])}] " + ai.flow_video_ja(c, data.get("characters", ""), solo=str(data.get('channel','')).startswith('oneuli'),
                                                                                ratio="horizontal 16:9" if fmt == "longform" else "vertical 9:16").replace("\n", " / "))
             elif c["kind"] == "video":
-                vid_lines.append(f"[v{int(c['no']):02d}] 8초 영상, {c.get('speaker_en') or c.get('speaker','')} 말함: \"{c['line']}\""
+                vid_lines.append(f"[{vtag(data, c['no'])}] 8초 영상, {c.get('speaker_en') or c.get('speaker','')} 말함: \"{c['line']}\""
                                  + (f" → 이어서 {c.get('speaker2_en') or c.get('speaker2','상대')} 대답: \"{c['line2']}\"" if (c.get('line2') or '').strip() else "")
                                  + (" / 대사는 따옴표 안 일본어 그대로, 자연스러운 일본어 발음으로 말함" if ai.is_ja(c.get("line")) else "")
                                  + " / 듣는 상대는 카메라 앞 어깨 너머로, 말하는 사람은 상대를 마주 보며 / 또박또박 또렷한 발음, 보통 빠르기, 말 겹침·배경음악 없이 / 인물 옷·머리·얼굴은 고정표 그대로" + f" / 장면: {c['visual']} / {ai.acting(c, solo=str(data.get('channel','')).startswith('oneuli'))}" + " / 글자·자막 절대 넣지 말 것")
@@ -1174,9 +1192,9 @@ if page == "② 재료 만들기":
                 if x == "넣지 않음":
                     return "넣지 않음"
                 if isinstance(x, str) and x.endswith("-시작"):
-                    return f"v{int(x.split('-')[0]):02d} 첫 장면 그림"
+                    return f"{vtag(data, x.split('-')[0])} 첫 장면 그림"
                 if isinstance(x, int) and x in vids_set_:
-                    return f"v{x:02d} 대사 영상"
+                    return f"{vtag(data, x)} 대사 영상"
                 n_ = seq_no(data, x) if data.get("naming") == "seq" else None
                 return f"c{n_:02d}  (컷 {x})" if n_ else f"컷 {x}"
             def _ord(k):      # 그림 번호 순서대로 보여 주기
@@ -1230,7 +1248,7 @@ if page == "② 재료 만들기":
                 nums_ = [seq_no(data, no)] + [seq_no(data, f"{no}-{k_}") for k_ in range(2, 2 + len(c.get("shots") or []))]
                 l.markdown("**🔢 그림 번호:** " + " · ".join(f"`c{n_:02d}`" for n_ in nums_ if n_))
             elif c["kind"] == "video":
-                l.markdown(f"**🔢 영상 번호:** `v{no:02d}`")
+                l.markdown(f"**🔢 영상 번호:** `{vtag(data, no)}`")
             if c.get("chapter"):
                 l.markdown(f"**📖 {c['chapter']}**")
             l.write(ai.sub_text(c).replace("\n", "  \n") if c["kind"] == "video" else c.get("narration", ""))
