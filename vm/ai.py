@@ -594,11 +594,41 @@ def _write_script(cfg, channel, analysis="", topic="", follow=False, cast=""):
     return data
 
 
+NARR_CPS = 5.0   # 나레이션 목소리는 1초에 약 5자 (실제 영상에서 잰 값)
+
+
+def short_seconds(data):
+    """대본만 보고 예상 길이(초) — 대사 영상은 영상 길이, 나레이션은 1초 ≈ 5자"""
+    return sum(video_seconds_for(c.get("line")) if c.get("kind") == "video" else len(c.get("narration", "")) / NARR_CPS
+               for c in data.get("cuts", []))
+
+
+def trim_narration(cfg, data, target_sec):
+    """쇼츠가 목표 길이를 넘으면 나레이션만 줄임 — 줄거리·반전·결말·대사는 그대로"""
+    imgs = [c for c in data.get("cuts", []) if c.get("kind") == "image" and c.get("narration")]
+    if not imgs:
+        return data
+    vid_sec = sum(video_seconds_for(c.get("line")) for c in data["cuts"] if c.get("kind") == "video")
+    per = max(6, (target_sec - vid_sec) / len(imgs))
+    hi = int(per * NARR_CPS)
+    items = {str(c["no"]): c["narration"] for c in imgs}
+    prompt = (f"아래는 쇼츠 영상의 나레이션들입니다. 영상이 너무 길어서 나레이션마다 띄어쓰기 포함 {int(hi * 0.85)}~{hi}자로 줄여야 합니다. "
+              "줄거리·반전·결말·숫자·인물 이름과 말투는 그대로 두고, 꾸밈말과 되풀이만 덜어 내세요. 문장은 짧고 또렷하게. "
+              "마지막 컷의 마무리 문장(구독·좋아요 등)이 있으면 그대로 남기세요.\n"
+              + json.dumps(items, ensure_ascii=False) + '\nJSON 하나만: {"컷번호": "줄인 나레이션", ...}')
+    out = _json_from(_claude(cfg, prompt, max_tokens=3000))
+    for c in imgs:
+        t = str(out.get(str(c["no"])) or "").strip()
+        if t and len(t) < len(c["narration"]):
+            c["narration"] = t
+    return data
+
+
 def long_minutes(data):
-    """대본만 보고 예상 길이(분) — 나레이션 1초 ≈ 6.5자, 대사 영상은 영상 길이"""
+    """대본만 보고 예상 길이(분) — 나레이션 1초 ≈ 5자, 대사 영상은 영상 길이"""
     sec = 0
     for c in data.get("cuts", []):
-        sec += video_seconds_for(c.get("line")) if c.get("kind") == "video" else len(c.get("narration", "")) / 6.5
+        sec += video_seconds_for(c.get("line")) if c.get("kind") == "video" else len(c.get("narration", "")) / NARR_CPS
     return sec / 60
 
 

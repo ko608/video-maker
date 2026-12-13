@@ -442,6 +442,7 @@ if page == "① 분석·대본":
         secs = st.radio("⏱ 쇼츠 길이", ["약 60초", "약 90초", "약 120초"], horizontal=True)
         allv = mode.startswith("올영상")
         sec_n = {"약 60초": 60, "약 90초": 90, "약 120초": 120}[secs]
+        st.session_state["draft_secs"] = sec_n
         n = round(sec_n / 8) if allv else sec_n // 10   # 올영상은 컷마다 8초
         if allv:
             ch["cuts"] = n
@@ -460,11 +461,18 @@ if page == "① 분석·대본":
                 ch["rules"].append("[오늘이 선녀 채널 — 위 올영상 규칙보다 우선] 모든 대사 컷은 오늘이 선녀 혼자 카메라를 보고 말한다 — 사연을 들려주고 사주로 풀어 설명. 상대역·주고받기·투샷·듣는 사람 반응 컷 없음(line2 비움). 컷마다 표정(안타까움·놀람·미소)과 큰 몸짓(손바닥 펴 보이기, 손가락으로 짚기, 몸 기울이기 — 손에는 아무것도 들지 않음)을 바꿔 지루하지 않게. 배경과 금 비녀 머리 장식은 매 컷 똑같이.")
             else:
                 ch["rules"].append("[인물 최소화] 등장인물은 2명(많아야 3명)으로.")
+        nvid_ = (n + 1) // 2; nimg_ = max(1, n // 2)
+        _per = max(8, (sec_n - nvid_ * 8) / nimg_)          # 그림 컷 하나에 쓸 수 있는 초
+        nar_lo, nar_hi = int(_per * 5 * 0.85), int(_per * 5 * 1.05)
+        if not allv and n == ch.get("cuts", 6):
+            ch["rules"] = list(ch["rules"]) + [f"[길이 맞추기 — 위 글자 수 규칙보다 우선] 나레이션은 컷마다 {nar_lo}~{nar_hi}자(1초에 약 5자, 영상 전체 약 {sec_n}초)."]
+        if allv:
+            pass
         elif n != ch.get("cuts", 6):
             ch["cuts"] = n
             twist = round(n * 2 / 3)
             ch["rules"] = list(ch["rules"]) + [
-                f"[이번 길이 우선 적용] 전체 {n}컷: 홀수 컷(1·3·5…)은 대사 영상(모두 8초, 22~32자), 짝수 컷은 이미지 + 나레이션(90~130자). "
+                f"[이번 길이 우선 적용] 전체 {n}컷: 홀수 컷(1·3·5…)은 대사 영상(모두 8초, 22~32자), 짝수 컷은 이미지 + 나레이션({nar_lo}~{nar_hi}자 — 나레이션은 1초에 약 5자라 이보다 길면 영상이 {sec_n}초를 넘어요). "
                 f"위 규칙의 '6컷'·'4컷 반전'은 무시하고, 큰 반전은 {twist}컷 무렵, 작은 반전·의문은 3컷마다 넣는다. "
                 "마지막 컷 나레이션 마무리 문장 규칙은 그대로 지킨다."]
     if is_ja_:   # 일본어 규칙은 맨 뒤에 붙여서 앞의 한국어 글자 수·표기 규칙보다 우선
@@ -598,7 +606,8 @@ if page == "① 분석·대본":
             data = dict(d, cuts=list(cuts), title=title, tags=tags, description=desc, pinned_comment=pinned,
                         thumbnail=[x.strip() for x in th.split("|")], characters=chars,
                         channel=st.session_state.get("draft_channel", ch["id"]),
-                        analysis=st.session_state.get("analysis", ""), naming="seq", vnaming="seq")   # 그림 c01, c02 … · 영상 v01, v02 … 차례 번호
+                        analysis=st.session_state.get("analysis", ""), naming="seq", vnaming="seq",
+                        target_sec=st.session_state.get("draft_secs"))   # 그림 c01, c02 … · 영상 v01, v02 … 차례 번호
             save_script(p, data)
             st.success(f"저장했어요 → ② 재료 만들기 탭으로 가세요. (폴더: {p.name})")
 
@@ -786,6 +795,27 @@ if page == "② 재료 만들기":
                     st.rerun()
                 except Exception as e:
                     st.error(f"오류: {e}")
+        if data.get("format", "shorts") != "longform" and any(c.get("kind") == "image" for c in data.get("cuts", [])):
+            est_s = ai.short_seconds(data)
+            tgt_s = int(data.get("target_sec") or 0)
+            if not tgt_s and est_s > 75:   # 목표 길이를 저장하기 전에 만든 프로젝트
+                tgt_s = st.selectbox("이 쇼츠의 목표 길이", [60, 90, 120], index=2, format_func=lambda x: f"약 {x}초", key=f"tgt_{p.name}")
+            msg_ = f"⏱ 예상 길이 약 {int(est_s // 60)}분 {int(est_s % 60)}초" + (f" (목표 {tgt_s}초)" if tgt_s else "")
+            if tgt_s and est_s > tgt_s * 1.15:
+                st.warning(msg_ + " — 목표보다 길어요. 나레이션이 길어서예요.")
+                if st.button(f"✂️ 나레이션 줄여서 약 {tgt_s}초로 맞추기 (줄거리·대사는 그대로, 몇십 원)"):
+                    try:
+                        import json as _js
+                        (p / "script_줄이기전.json").write_text(_js.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+                        with st.spinner("나레이션 줄이는 중…"):
+                            ai.trim_narration(cfg, data, tgt_s)
+                        save_script(p, data)
+                        st.success(f"줄였어요 → 예상 약 {int(ai.short_seconds(data))}초. 나레이션 목소리는 ③에서 다시 만들어 주세요.")
+                        st.rerun()
+                    except Exception as e:
+                        st.error(f"오류: {e}")
+            else:
+                st.caption(msg_)
         if data.get("format") == "longform":
             est = ai.long_minutes(data)
             with st.expander(f"📏 같은 이야기로 길이 늘리기 (지금 대본 약 {est:.0f}분)", expanded=est < 8):
