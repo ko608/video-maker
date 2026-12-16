@@ -123,6 +123,7 @@ def make_card(channel, follow=False):
             f"- 반전 유형: {twist[0]} — {twist[1]}",
             f"- 결말 감정: {card['ending']}",
             f"- 제목 형식: {card['title_form']} — 제목 후보 3개를 모두 이 형식으로",
+            "- 위 조건은 이야기 재료일 뿐: 핵심 한 줄(core)로 자연스럽게 묶이는 것이 먼저다. 억지로 끼워 맞춰 이야기가 복잡해지는 조건(사건의 씨앗 등)은 가볍게 쓰거나 빼도 된다. 반전은 반전 유형 하나만.",
         ]
     if banned:
         lines.append("- 이번에 쓰지 말 것(최근 영상에 너무 자주 나옴): " + ", ".join(banned)

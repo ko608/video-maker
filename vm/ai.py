@@ -229,6 +229,7 @@ SCRIPT_PROMPT = """당신은 조회수가 잘 나오는 한국 유튜브 스토�
 
 아래 JSON 하나만 출력하세요. 다른 말은 쓰지 마세요.
 {{
+ "core": "이 이야기의 핵심 한 줄 — 가장 먼저 정하고 모든 컷을 여기에 맞춘다: 누가 무엇 때문에 부딪히다가 → (단 하나의 반전) 알고 보니 무엇이었고 → 그래서 무엇이 바뀌었나. 예) 이사 가자는 남편과 못 떠난다는 아내 → 알고 보니 아내는 남편이 처음 사 준 반지를 이 동네 금은방에 맡겨 두고 매달 조금씩 찾아오고 있었다 → 남편이 그 반지를 찾아와 다시 끼워 준다",
  "title_options": ["제목 후보 3개 — 궁금해서 누르게. 다양성 카드가 있으면 그 '제목 형식'을 따른다 (범인·경찰·사기·죽음 같은 범죄·사건 말 금지 — 유튜브가 추천을 줄임)"],
  "description": "유튜브 설명 3~4줄 (줄바꿈은 \\n)",
  "tags": "쉼표로 구분한 태그 한 줄 (15개 안팎)",
@@ -558,6 +559,8 @@ def _write_script(cfg, channel, analysis="", topic="", follow=False, cast=""):
                 data["cuts"] = have
             except Exception:
                 pass
+    if channel.get("format") != "longform" and not (follow and analysis):
+        data = story_check(cfg, channel, prompt, data)
     up = channel.get("upload", {})
     if up.get("description_tail") and up["description_tail"] not in data.get("description", ""):
         data["description"] = data.get("description", "").rstrip() + "\n" + up["description_tail"]
@@ -591,6 +594,31 @@ def _write_script(cfg, channel, analysis="", topic="", follow=False, cast=""):
             c["line2"] = soften(c["line2"])
         c["visual"] = soften(c.get("visual", ""))
         c["shots"] = [soften(x) for x in (c.get("shots") or [])][:2]
+    return data
+
+
+def story_check(cfg, channel, prompt, data):
+    """다 쓴 쇼츠 대본을 시청자 눈으로 점검: 한 줄로 이해되나, 반전이 하나인가 — 아니면 한 번 다시 쓰기"""
+    try:
+        cuts = data.get("cuts", [])
+        text = "\n".join(f"{c.get('no')}. " + (f"[대사] {c.get('speaker','')}: {c.get('line','')} {c.get('line2','')}" if c.get("kind") == "video"
+                          else f"[나레이션] {c.get('narration','')}") for c in cuts)
+        chk = _json_from(_claude(cfg, "아래는 50초짜리 쇼츠 드라마 대본입니다. 처음 보는 시청자 입장에서 냉정하게 점검하세요.\n"
+            f"핵심 한 줄(작가가 적은 것): {data.get('core','(없음)')}\n\n{text}\n\n"
+            "1) 다 보고 나서 '아, 그런 이야기구나' 하고 이야기를 한 문장으로 말할 수 있나? 2) 반전(상황이 뒤집히는 순간)이 딱 하나인가? "
+            "3) 반전의 진짜 이유를 인물이 대사로 말하나? 4) 무엇을 위한 건지 설명이 필요한 장치(몰래 꾸민 시험·계획 등)나 이야기와 상관없는 사건·인물이 있나?\n"
+            '아래 JSON 하나만: {"summary": "시청자가 이해한 이야기 한 문장", "twists": 반전 개수(숫자), "ok": true 또는 false, "problem": "고칠 점(ok면 빈칸)"}', max_tokens=800))
+        data["story_check"] = chk
+        if chk.get("ok") is False or (isinstance(chk.get("twists"), int) and chk["twists"] > 1):
+            fix = prompt + ("\n\n[다시 쓰기 — 처음 쓴 대본을 시청자 입장에서 점검했더니 이런 문제가 있었습니다]\n"
+                + f"시청자가 이해한 이야기: {chk.get('summary','')}\n반전 개수: {chk.get('twists','')}\n문제: {chk.get('problem','')}\n"
+                + "핵심 한 줄(core)을 먼저 분명히 정하고, 반전은 딱 하나, 진짜 이유는 인물 대사로 말하게, 핵심과 상관없는 사건·장치는 빼서 처음부터 다시 쓰세요. JSON 하나만.")
+            again = _json_from(_claude(cfg, fix, max_tokens=16000))
+            if again.get("cuts") and len(again["cuts"]) >= len(cuts) - 1:
+                again["story_check"] = dict(chk, rewritten=True)
+                return again
+    except Exception:
+        pass
     return data
 
 
