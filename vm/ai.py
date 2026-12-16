@@ -551,10 +551,10 @@ def _write_script(cfg, channel, analysis="", topic="", follow=False, cast="", le
         if follow and analysis:
             sec_ = int(re.sub(r"\D", "", length) or 0) if length else 0
             prompt = prompt.replace(f"cuts는 정확히 {channel['cuts']}개, 규칙의 컷 구성을 따르세요.",
-                                    "cuts 개수와 컷 종류(video/image)는 원본 장면 설계도의 장면 수·형식과 똑같이 맞추세요(최대 24개). 정해진 컷 구성은 무시."
+                                    "cuts 개수와 컷 종류(video/image)는 원본 장면 설계도의 장면 수·형식과 똑같이 맞추세요(최대 24개). 정해진 컷 구성은 무시. 단, kind \"video\"(대사 영상)는 최대 7컷 — 넘으면 가장 중요한 7장면만 영상, 나머지는 image(나레이션)."
                                     if not sec_ else
                                     f"컷 종류(video/image)의 순서·비율은 원본 장면 설계도를 따르되, 전체 길이를 약 {sec_}초로 맞추세요 — 대사 영상 1컷 = 8초, "
-                                    f"나레이션은 1초에 약 5자. 그래서 cuts는 대략 {max(4, round(sec_ / 9))}개 안팎(최대 24개). 정해진 컷 구성은 무시.")
+                                    f"나레이션은 1초에 약 5자. 그래서 cuts는 대략 {max(4, round(sec_ / 9))}개 안팎(최대 24개). 단, kind \"video\"(대사 영상)는 최대 7컷 — 나머지는 image(나레이션). 정해진 컷 구성은 무시.")
         try:
             data = _json_from(_claude(cfg, prompt, max_tokens=16000))
         except Exception:
@@ -585,6 +585,8 @@ def _write_script(cfg, channel, analysis="", topic="", follow=False, cast="", le
                 have.append(t)
         data["tags"] = ",".join(have)
     data["format"] = channel.get("format", "shorts")
+    if data["format"] != "longform" and not channel.get("fixed_cuts"):
+        data = cap_videos(data)
     data = fix_short_lines(cfg, data)
     # 플로우가 거부하는 격한 단어를 대사·장면 묘사에서 부드럽게 (나레이션은 그대로)
     from .soften import soften, has_bad_title
@@ -661,6 +663,30 @@ def long_story_check(cfg, channel, analysis, topic, data):
                 return again
     except Exception:
         pass
+    return data
+
+
+MAX_SHORT_VIDEOS = 7   # 쇼츠 대사 영상(플로우)은 최대 7컷
+
+
+def cap_videos(data, mx=MAX_SHORT_VIDEOS):
+    """쇼츠 대사 영상 컷이 mx개를 넘으면, 첫 컷·마지막 컷을 포함해 고르게 mx개만 남기고 나머지는 그림 + 나레이션으로 바꿈"""
+    cuts = data.get("cuts", [])
+    vids = [i for i, c in enumerate(cuts) if c.get("kind") == "video"]
+    if len(vids) <= mx:
+        return data
+    keep = {vids[round(k * (len(vids) - 1) / (mx - 1))] for k in range(mx)}
+    for i in vids:
+        if i in keep:
+            continue
+        c = cuts[i]
+        said = f"“{c.get('line','')}”"
+        if c.get("line2"):
+            said += f" “{c['line2']}”"
+        c["kind"] = "image"; c["narration"] = said
+        for k in ("line", "line2", "speaker2", "speaker2_en"):
+            c[k] = ""
+    data["cuts"] = cuts
     return data
 
 
