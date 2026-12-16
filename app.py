@@ -439,9 +439,10 @@ if page == "① 분석·대본":
     else:
         mode = st.radio("🎬 구성", ["올영상 (전부 대사 영상)", "섞기 (1·3·5 영상 + 그림·나레이션)"], horizontal=True,
                         help="올영상: 인물들이 대사를 주고받는 영상 컷으로만 — 플로우 영상 개수가 늘어요")
-        secs = st.radio("⏱ 쇼츠 길이", ["약 60초", "약 90초", "약 120초"], horizontal=True)
+        secs = st.radio("⏱ 쇼츠 길이", ["약 60초", "약 90초", "약 120초", "약 150초", "약 170초"], horizontal=True,
+                        help="유튜브 쇼츠는 3분까지 올릴 수 있어요 — 170초(2분 50초)면 여유 있게 들어가요")
         allv = mode.startswith("올영상")
-        sec_n = {"약 60초": 60, "약 90초": 90, "약 120초": 120}[secs]
+        sec_n = int(secs[2:-1])
         st.session_state["draft_secs"] = sec_n
         n = round(sec_n / 8) if allv else sec_n // 10   # 올영상은 컷마다 8초
         if allv:
@@ -506,7 +507,7 @@ if page == "① 분석·대본":
             else:
                 st.caption("따라 만들기 길이: 원본 영상 길이 그대로 (위 '영상 길이' 칸은 쓰지 않아요)")
         else:
-            flen = st.selectbox("⏱ 따라 만들기 길이", ["원본 길이 그대로", "약 60초", "약 90초", "약 120초"], key="follow_len",
+            flen = st.selectbox("⏱ 따라 만들기 길이", ["원본 길이 그대로", "약 60초", "약 90초", "약 120초", "약 150초", "약 170초"], key="follow_len",
                                 help="원본 흐름·장면 순서는 그대로 두고 길이만 늘리거나 줄여요")
             if flen != "원본 길이 그대로":
                 st.session_state["draft_secs"] = int(flen[2:-1])
@@ -816,7 +817,7 @@ if page == "② 재료 만들기":
             est_s = ai.short_seconds(data)
             tgt_s = int(data.get("target_sec") or 0)
             if not tgt_s and est_s > 75:   # 목표 길이를 저장하기 전에 만든 프로젝트
-                tgt_s = st.selectbox("이 쇼츠의 목표 길이", [60, 90, 120], index=2, format_func=lambda x: f"약 {x}초", key=f"tgt_{p.name}")
+                tgt_s = st.selectbox("이 쇼츠의 목표 길이", [60, 90, 120, 150, 170], index=2, format_func=lambda x: f"약 {x}초", key=f"tgt_{p.name}")
             msg_ = f"⏱ 예상 길이 약 {int(est_s // 60)}분 {int(est_s % 60)}초" + (f" (목표 {tgt_s}초)" if tgt_s else "")
             if tgt_s and est_s > tgt_s * 1.15:
                 st.warning(msg_ + " — 목표보다 길어요. 나레이션이 길어서예요.")
