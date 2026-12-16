@@ -639,11 +639,11 @@ def story_check(cfg, channel, prompt, data):
 def long_story_check(cfg, channel, analysis, topic, data):
     """롱폼 대본을 시청자 눈으로 점검 — 한 줄로 이해되나, 큰 반전이 하나인가. 아니면 문제점을 짚어 한 번 다시 쓰기"""
     try:
-        parts = [f"[첫 장면 대사] " + " / ".join(o.get("line", "") for o in data.get("opening", []))]
-        for i, chp in enumerate(data.get("chapters", [])):
-            parts.append(f"\n[{i + 1}장 {chp.get('title','')}]")
-            for c in chp.get("cuts", []):
-                parts.append(("[대사] " + c.get("line", "") + " " + c.get("line2", "")) if c.get("kind") == "video" else c.get("narration", ""))
+        parts = []
+        for c in data.get("cuts", []):   # _write_long 결과는 장(chapter)이 컷 목록으로 펼쳐져 있음
+            if c.get("chapter"):
+                parts.append(f"\n[장: {c['chapter']}]")
+            parts.append(("[대사] " + c.get("line", "") + " " + c.get("line2", "")) if c.get("kind") == "video" else c.get("narration", ""))
         text = "\n".join(parts)[:24000]
         chk = _json_from(_claude(cfg, "아래는 유튜브 롱폼 오디오 드라마 대본입니다. 처음 보는 시청자 입장에서 냉정하게 점검하세요.\n"
             f"핵심 한 줄(작가가 적은 것): {data.get('core','(없음)')}\n\n{text}\n\n"
@@ -656,7 +656,7 @@ def long_story_check(cfg, channel, analysis, topic, data):
                     f"시청자가 이해한 이야기: {chk.get('summary','')}\n큰 반전 개수: {chk.get('twists','')}\n문제: {chk.get('problem','')}\n"
                     "core(핵심 한 줄)를 먼저 분명히 정하고, 큰 반전은 마지막에 하나만, 가운데는 위기만 커지게, 핵심과 상관없는 인물·사건·비밀은 빼서 처음부터 다시 쓰세요.")
             again = _write_long(cfg, channel, analysis, (topic or "(자유 주제)") + note)
-            if again.get("chapters"):
+            if again.get("cuts"):
                 again["story_check"] = dict(chk, rewritten=True)
                 return again
     except Exception:
