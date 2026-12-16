@@ -266,17 +266,22 @@ LONG_SCRIPT_PROMPT = """당신은 시청자가 20~30분 동안 한 번도 넘기
 [대표님 요청 주제/메모 — 줄거리가 주어지면 그 줄거리를 살려 더 길고 긴장감 있게 키우세요]
 {topic}
 
+[이야기 핵심 — 가장 먼저 정할 것]
+- 다 본 시청자가 '아, 그런 이야기구나' 하고 한 문장으로 말할 수 있어야 한다. core에 먼저 적고 모든 장·컷을 거기에 맞춘다.
+- core = 주인공 + 그를 무시하거나 몰아붙이는 상대 + 시청자가 끝까지 기다리는 '뒤집힘' + 결말에서 바뀌는 것. 이 한 줄에 필요 없는 인물·사건·물건은 넣지 않는다.
+
 [긴장감 설계 — 반드시 지킬 것]
 - 드라마처럼 '장면'으로 보여 준다: 설명보다 인물끼리 주고받는 대사로 갈등을 보여 준다. 나레이션 한 컷 안에 대사가 2~4번 오가게.
 - 30초마다 새 정보·의심·오해·위기 중 하나가 나온다. 시청자가 '그래서 어떻게 되는데?'를 계속 묻게.
 - 처음부터 마지막 반전으로 이어질 복선 하나를 깔고(다양성 카드가 있으면 그 '반전 유형'으로), 작은 단서를 장마다 하나씩 흘린다. '몇십 년 전 비밀'로만 반전을 만들지 말 것.
 - 악역·오해하는 인물을 분명히 두고, 주인공이 점점 몰리다가 마지막 장에서 통쾌하게 뒤집힌다.
-- 중간(가운데 장)에 첫 번째 큰 반전, 마지막 장에 가장 큰 반전과 감동.
+- 큰 반전은 마지막 장에 단 하나. 가운데 장들은 반전 대신 위기가 점점 커진다(주인공이 몰리고, 시청자는 '언제 뒤집히나' 기다리며 본다). 반전 위에 또 반전, 설명이 필요한 꾸민 장치 금지.
 - 장 마지막 컷은 반드시 절벽 끝에서 끊는다: '그 순간, 문이 열렸습니다.' '봉투 안에 들어 있던 건… 돈이 아니었습니다.'
 - 뻔한 '고생 끝에 성공' 흐름 금지.
 
 아래 JSON 하나만 출력하세요. 다른 말은 쓰지 마세요.
 {{
+ "core": "이야기 핵심 한 줄 — 예) 사장 대신 주방을 맡았다며 큰소리치던 실장이 '나 없으면 한 달도 못 버틴다'며 나가지만, 조용히 일하던 막내가 사실 그 맛을 만든 사람이라 다음 날 식당이 오히려 더 잘된다",
  "title_options": ["제목 후보 3개 — 궁금해서 누르게. 다양성 카드가 있으면 그 '제목 형식'을 따르고, 없으면 대사 인용·질문형·숫자형 등을 섞는다 (범인·경찰·사기·죽음 같은 범죄·사건 말 금지)"],
  "description": "유튜브 설명 4~6줄 (줄바꿈은 \\n). 마지막 줄은 '※ 이 영상은 창작 드라마이며 등장인물과 사건은 모두 가상입니다.'",
  "tags": "쉼표로 구분한 태그 한 줄 (15개 안팎)",
@@ -309,7 +314,7 @@ image 컷 나레이션은 200~260자를 꼭 지켜 전체 길이를 맞추세요
 [대사 영상 박진감] 대사 영상(opening·video 컷)은 이야기에서 가장 뜨거운 순간만 — 담담한 설명·인사·평범한 대화는 대사 영상으로 쓰지 말고 나레이션으로. acting에는 감정이 어떻게 터지는지(참다가 폭발, 떨리다 울컥, 차갑게 낮게 깔기, 비웃다 얼어붙기)와 큰 몸동작을 꼭 적으세요. 대사 자체도 짧고 날카로운 말 + 반전 한마디로."""
 
 
-def _write_long(cfg, channel, analysis, topic, ref_rule=None):
+def _write_long(cfg, channel, analysis, topic, ref_rule=None, keep_len=False):
     prompt = LONG_SCRIPT_PROMPT.format(
         name=channel["name"], rules="\n".join("- " + r for r in channel["rules"]),
         ref_rule=ref_rule or REF_NORMAL_LONG,
@@ -326,7 +331,7 @@ def _write_long(cfg, channel, analysis, topic, ref_rule=None):
     target_chars = int(minutes * 60 * 6.5)          # 나레이션 1초 ≈ 6.5자(띄어쓰기 포함)
     chs = data.get("chapters", [])
     have = sum(len(c.get("narration", "")) for chp in chs for c in chp.get("cuts", []))
-    if chs and have < target_chars * 0.85:
+    if chs and have < target_chars * 0.85 and not keep_len:   # 따라 만들기 + 원본 길이 그대로면 늘리지 않음
         per = target_chars // len(chs)
         outline = " / ".join(f"{i + 1}장 {c_.get('title','')}" for i, c_ in enumerate(chs))
         from concurrent.futures import ThreadPoolExecutor
@@ -460,13 +465,15 @@ REF_NORMAL = "[참고: 잘 된 영상 분석 — 구조와 리듬만 참고하�
 REF_NORMAL_LONG = "[참고: 잘 된 영상 분석 — 구조와 리듬만 참고]"
 
 
-def follow_rule(cast="", topic=""):
+def follow_rule(cast="", topic="", length=""):
     """'따라 만들기' — 원본 형식·흐름은 그대로, 주제(와 인물)만 바꿈"""
     return ("[따라 만들기 — 이번 대본의 가장 중요한 규칙, 다른 모든 규칙보다 우선] 아래 원본 영상을 '형식 그대로' 다시 찍는다. 바꾸는 것은 주제뿐이다.\n"
             "1) 형식 그대로: 원본의 영상 종류·화면에 나오는 사람 수·말하는 사람 수·장면 수·전체 길이를 똑같이 맞춘다. "
             "원본이 혼자 카메라 보고 말하는 영상이면 우리도 그 한 사람만 나온다 — 상대역·손님·가족 등 다른 인물을 절대 추가하지 않고, 모든 컷의 visual에 그 한 사람만 쓴다. "
             "원본이 두 사람 대화면 두 사람만. 카메라를 보고 말하는 장면은 kind \"video\"(그 사람이 말하는 대사 영상), 그림·화면 위에 목소리만 나오는 장면은 kind \"image\"(나레이션).\n"
-            "2) 흐름 그대로: 원본 장면 1개 = 우리 컷 1개. 장면 순서·말의 구성(후킹 → 설명 → 반전 → 마무리 등)·감정·카메라 구도를 그대로 따른다.\n"
+            + (f"[길이는 이번에 따로 정함 — 1)의 '전체 길이'보다 우선] 전체 길이는 {length}로 맞춘다. 원본의 장면 순서·말의 구성·사람 수·영상/그림 비율은 그대로 두고, "
+               "원본보다 길게 하면 장면마다 대사·나레이션·작은 사건을 더하거나 한 장면을 둘로 나누고, 짧게 하면 비슷한 장면을 합치거나 말을 줄인다.\n" if length else "")
+            + "2) 흐름 그대로: 원본 장면 1개 = 우리 컷 1개. 장면 순서·말의 구성(후킹 → 설명 → 반전 → 마무리 등)·감정·카메라 구도를 그대로 따른다.\n"
             "3) 주제만 바꾼다: " + (f"[바꿀 주제] {topic}" if topic.strip() else "원본과 같은 형식으로 우리 채널 분야에 맞는 새 주제") + " — 원본 말의 '틀'에 새 주제 내용을 채운다. "
             "대사는 원본 문장·표현을 그대로 옮기지 말고 새 주제에 맞게 새로 쓴다(그대로 베끼면 유튜브가 재사용 콘텐츠로 수익을 막음). 얼굴·옷·장소는 새로 정한다(원본 출연자와 닮게 묘사 금지).\n"
             "4) 아래 [채널 규칙]의 컷 구성(6컷, 1·3·5컷 영상 등)·컷 수·등장인물·이야기 소재 규칙과, 화면 원칙 중 '상대'·'두 사람' 이야기는 이번에는 무시한다. 대사 길이·금지어·제목 규칙만 지킨다.\n"
@@ -513,14 +520,14 @@ JA_ONEULI_END = ("[마지막 멘트 — 일본어 영상, 위 규칙보다 우�
                  "'生年月日だけで見る韓国式サジュ、無料鑑定はプロフィールのリンクから。'처럼 프로필 링크의 무료 감정으로 안내하며 끝낸다. "
                  "관상 주제면 '写真1枚で見る韓国式AI観相は、プロフィールのリンクから。'로 끝낸다.")
 
-def write_script(cfg, channel, analysis="", topic="", follow=False, cast=""):
+def write_script(cfg, channel, analysis="", topic="", follow=False, cast="", length=""):
     from . import variety
     t_ = (topic or "").strip()
     own_story = t_.startswith("[원본 대본") or len(t_) >= 300   # 대표님이 대본·줄거리를 넣었으면 그 이야기를 그대로 — 다양성 카드 안 씀
     card, card_text = (None, "") if own_story else variety.make_card(channel, follow=bool(follow and analysis))
     if card_text:   # 매번 비슷한 이야기가 되지 않게: 프로그램이 뽑은 조건 + 최근 이야기 목록을 주제 뒤에 붙임
         topic = ((topic or "(자유 주제)").strip() + "\n\n" + card_text)
-    data = _write_script(cfg, channel, analysis, topic, follow, cast)
+    data = _write_script(cfg, channel, analysis, topic, follow, cast, length)
     if card and isinstance(data, dict):
         data["variety"] = card
     if isinstance(data, dict) and channel.get("lang") == "ja":
@@ -528,19 +535,26 @@ def write_script(cfg, channel, analysis="", topic="", follow=False, cast=""):
     return data
 
 
-def _write_script(cfg, channel, analysis="", topic="", follow=False, cast=""):
+def _write_script(cfg, channel, analysis="", topic="", follow=False, cast="", length=""):
     if channel.get("format") == "longform":
-        data = _write_long(cfg, channel, analysis, topic, ref_rule=follow_rule(cast, topic) if follow and analysis else REF_NORMAL_LONG)
+        data = _write_long(cfg, channel, analysis, topic, ref_rule=follow_rule(cast, topic, length) if follow and analysis else REF_NORMAL_LONG,
+                           keep_len=bool(follow and analysis and not length))
+        if not (follow and analysis):
+            data = long_story_check(cfg, channel, analysis, topic, data)
     else:
         if follow and analysis:   # 따라 만들기: 이번 길이·올영상 구성 규칙은 빼고 원본 형식을 따름
             channel = dict(channel, rules=[r for r in channel["rules"] if not r.startswith(("[올영상 구성", "[이번 길이"))])
         prompt = SCRIPT_PROMPT.format(
             name=channel["name"], rules="\n".join("- " + r for r in channel["rules"]),
-            ref_rule=follow_rule(cast, topic) if follow and analysis else REF_NORMAL,
+            ref_rule=follow_rule(cast, topic, length) if follow and analysis else REF_NORMAL,
             analysis=analysis or "(분석 없음)", topic=topic or "(자유 주제)", ncuts=channel["cuts"])
         if follow and analysis:
+            sec_ = int(re.sub(r"\D", "", length) or 0) if length else 0
             prompt = prompt.replace(f"cuts는 정확히 {channel['cuts']}개, 규칙의 컷 구성을 따르세요.",
-                                    "cuts 개수와 컷 종류(video/image)는 원본 장면 설계도의 장면 수·형식과 똑같이 맞추세요(최대 24개). 정해진 컷 구성은 무시.")
+                                    "cuts 개수와 컷 종류(video/image)는 원본 장면 설계도의 장면 수·형식과 똑같이 맞추세요(최대 24개). 정해진 컷 구성은 무시."
+                                    if not sec_ else
+                                    f"컷 종류(video/image)의 순서·비율은 원본 장면 설계도를 따르되, 전체 길이를 약 {sec_}초로 맞추세요 — 대사 영상 1컷 = 8초, "
+                                    f"나레이션은 1초에 약 5자. 그래서 cuts는 대략 {max(4, round(sec_ / 9))}개 안팎(최대 24개). 정해진 컷 구성은 무시.")
         try:
             data = _json_from(_claude(cfg, prompt, max_tokens=16000))
         except Exception:
@@ -615,6 +629,34 @@ def story_check(cfg, channel, prompt, data):
                 + "핵심 한 줄(core)을 먼저 분명히 정하고, 반전은 딱 하나, 진짜 이유는 인물 대사로 말하게, 핵심과 상관없는 사건·장치는 빼서 처음부터 다시 쓰세요. JSON 하나만.")
             again = _json_from(_claude(cfg, fix, max_tokens=16000))
             if again.get("cuts") and len(again["cuts"]) >= len(cuts) - 1:
+                again["story_check"] = dict(chk, rewritten=True)
+                return again
+    except Exception:
+        pass
+    return data
+
+
+def long_story_check(cfg, channel, analysis, topic, data):
+    """롱폼 대본을 시청자 눈으로 점검 — 한 줄로 이해되나, 큰 반전이 하나인가. 아니면 문제점을 짚어 한 번 다시 쓰기"""
+    try:
+        parts = [f"[첫 장면 대사] " + " / ".join(o.get("line", "") for o in data.get("opening", []))]
+        for i, chp in enumerate(data.get("chapters", [])):
+            parts.append(f"\n[{i + 1}장 {chp.get('title','')}]")
+            for c in chp.get("cuts", []):
+                parts.append(("[대사] " + c.get("line", "") + " " + c.get("line2", "")) if c.get("kind") == "video" else c.get("narration", ""))
+        text = "\n".join(parts)[:24000]
+        chk = _json_from(_claude(cfg, "아래는 유튜브 롱폼 오디오 드라마 대본입니다. 처음 보는 시청자 입장에서 냉정하게 점검하세요.\n"
+            f"핵심 한 줄(작가가 적은 것): {data.get('core','(없음)')}\n\n{text}\n\n"
+            "1) 다 보고 나서 '아, 그런 이야기구나' 하고 한 문장으로 말할 수 있나? 2) 시청자가 처음부터 무엇을 기다리며 보는지 분명한가(누가 몰리고 무엇이 뒤집힐지)? "
+            "3) 큰 반전이 마지막에 딱 하나인가(중간에 반전이 여러 번 나와 중심이 흐려지지 않나)? 4) 핵심과 상관없는 인물·사건·비밀이 있나?\n"
+            '아래 JSON 하나만: {"summary": "시청자가 이해한 이야기 한 문장", "twists": 큰 반전 개수(숫자), "ok": true 또는 false, "problem": "고칠 점(ok면 빈칸)"}', max_tokens=900))
+        data["story_check"] = chk
+        if chk.get("ok") is False or (isinstance(chk.get("twists"), int) and chk["twists"] > 1):
+            note = ("\n\n[다시 쓰기 — 처음 쓴 대본을 시청자 입장에서 점검했더니 이런 문제가 있었습니다]\n"
+                    f"시청자가 이해한 이야기: {chk.get('summary','')}\n큰 반전 개수: {chk.get('twists','')}\n문제: {chk.get('problem','')}\n"
+                    "core(핵심 한 줄)를 먼저 분명히 정하고, 큰 반전은 마지막에 하나만, 가운데는 위기만 커지게, 핵심과 상관없는 인물·사건·비밀은 빼서 처음부터 다시 쓰세요.")
+            again = _write_long(cfg, channel, analysis, (topic or "(자유 주제)") + note)
+            if again.get("chapters"):
                 again["story_check"] = dict(chk, rewritten=True)
                 return again
     except Exception:

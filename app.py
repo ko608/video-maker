@@ -495,7 +495,22 @@ if page == "① 분석·대본":
         }
         new_topic = st.text_input("📝 바꿀 주제 (형식은 원본 그대로, 내용만 이 주제로)", key="follow_topic",
                                   placeholder="예: 2027년 말띠 운세 / 이름에 이 글자 있으면 재물운 / 궁합 안 좋은 띠")
-        st.caption("따라 만들기에서는 위의 '구성·쇼츠 길이' 선택은 쓰지 않고 원본 영상 길이·장면 수를 그대로 따라가요.")
+        if ch.get("format") == "longform":
+            flen = st.selectbox("⏱ 따라 만들기 길이", ["원본 길이 그대로"] + [f"{m}분" for m in [5, 8, 10, 15, 20, 25, 30]], key="follow_len",
+                                help="원본 흐름·장면 순서는 그대로 두고 길이만 늘리거나 줄여요")
+            if flen != "원본 길이 그대로":
+                fm = int(flen[:-1])
+                ch["cuts"] = max(10, round(fm * 60 / 34)); ch["minutes"] = fm
+                ch["chapters"] = 3 if fm < 12 else 4 if fm <= 22 else 5 if fm <= 30 else 6
+                st.caption(f"따라 만들기 길이: 약 {fm}분 (위 '영상 길이' 칸 대신 이 값을 써요)")
+            else:
+                st.caption("따라 만들기 길이: 원본 영상 길이 그대로 (위 '영상 길이' 칸은 쓰지 않아요)")
+        else:
+            flen = st.selectbox("⏱ 따라 만들기 길이", ["원본 길이 그대로", "약 60초", "약 90초", "약 120초"], key="follow_len",
+                                help="원본 흐름·장면 순서는 그대로 두고 길이만 늘리거나 줄여요")
+            if flen != "원본 길이 그대로":
+                st.session_state["draft_secs"] = int(flen[2:-1])
+            st.caption("따라 만들기에서는 위의 '구성·쇼츠 길이' 선택은 쓰지 않고, 여기서 고른 길이(또는 원본 길이)를 따라가요.")
         cpick = st.selectbox("🎭 출연자", list(CASTS), key="cast_pick")
         cast = CASTS[cpick] if CASTS[cpick] is not None else st.text_input(
             "누구를 누구로 바꿀까요?", key="cast_text",
@@ -523,6 +538,8 @@ if page == "① 분석·대본":
                          placeholder="예: 시어머니가 며느리 몰래 들어 둔 보험. / 또는 붕어빵 시리즈 줄거리 전체",
                          height=160, key="topic_box")
 
+    flen_ = st.session_state.get("follow_len", "원본 길이 그대로") if follow else ""
+    flen_ = "" if flen_ == "원본 길이 그대로" else flen_
     wtopic = topic   # 대본 쓸 때 넘길 주제 (따라 만들기면 '바꿀 주제'를 앞에)
     if follow and st.session_state.get("follow_topic", "").strip():
         wtopic = st.session_state["follow_topic"].strip() + ("\n" + topic if topic.strip() else "")
@@ -542,7 +559,7 @@ if page == "① 분석·대본":
                 st.session_state["analysis"] = analysis
                 st.session_state["analysis_follow"] = follow
             log("우리식 대본 쓰는 중… (1분 안팎)" if not (follow and has_src) else "같은 흐름으로 인물·대사 바꿔 쓰는 중… (1분 안팎)")
-            st.session_state["draft"] = ai.write_script(cfg, ch, analysis, wtopic, follow=follow and has_src, cast=cast)
+            st.session_state["draft"] = ai.write_script(cfg, ch, analysis, wtopic, follow=follow and has_src, cast=cast, length=flen_)
             st.session_state["draft_channel"] = ch["id"]
             log("완료! 아래에서 확인하고 고친 뒤 저장하세요.")
         except Exception as e:
@@ -551,7 +568,7 @@ if page == "① 분석·대본":
         try:
             with st.spinner("다시 쓰는 중…"):
                 st.session_state["draft"] = ai.write_script(cfg, ch, st.session_state.get("analysis", ""), wtopic,
-                                                            follow=follow and st.session_state.get("analysis_follow", False), cast=cast)
+                                                            follow=follow and st.session_state.get("analysis_follow", False), cast=cast, length=flen_)
         except Exception as e:
             st.error(f"오류: {e}")
 
