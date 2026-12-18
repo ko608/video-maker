@@ -18,13 +18,22 @@ def _claude(cfg, prompt, max_tokens=8000):
     if not cfg.get("anthropic_api_key"):
         raise RuntimeError("설정에서 Anthropic 키를 넣어 주세요.")
     c = anthropic.Anthropic(api_key=cfg["anthropic_api_key"])
-    if max_tokens > 8000:   # 긴 대본(롱폼)은 끊기지 않게 스트리밍으로 받기
-        with c.messages.stream(model=cfg["claude_model"], max_tokens=max_tokens,
-                               messages=[{"role": "user", "content": prompt}]) as st_:
-            r = st_.get_final_message()   # get_final_text()는 새 모델이 '생각' 블록만 돌려주면 오류가 나서 직접 꺼냄
-    else:
-        r = c.messages.create(model=cfg["claude_model"], max_tokens=max_tokens,
-                              messages=[{"role": "user", "content": prompt}])
+    # 새 모델이 기본으로 '속으로 생각하기'에 출력 한도를 다 써 버려 비용만 나가고 글이 잘리는 일 방지 → 생각 끄기
+    kw = dict(model=cfg["claude_model"], max_tokens=max_tokens, messages=[{"role": "user", "content": prompt}])
+    if not cfg.get("claude_thinking"):
+        kw["thinking"] = {"type": "disabled"}
+    def _call(kw):
+        if max_tokens > 8000:   # 긴 대본(롱폼)은 끊기지 않게 스트리밍으로 받기
+            with c.messages.stream(**kw) as st_:
+                return st_.get_final_message()   # get_final_text()는 새 모델이 '생각' 블록만 돌려주면 오류가 나서 직접 꺼냄
+        return c.messages.create(**kw)
+    try:
+        r = _call(kw)
+    except anthropic.BadRequestError as e:
+        if "thinking" in kw and "thinking" in str(e).lower():
+            kw.pop("thinking"); r = _call(kw)
+        else:
+            raise
     text = "".join(getattr(b, "text", "") for b in r.content if getattr(b, "type", "") == "text").strip()
     if getattr(r, "stop_reason", "") == "max_tokens" and max_tokens < 64000:
         # 답이 중간에 잘림(새 모델은 먼저 '생각'하느라 글자 수를 많이 씀) → 잘린 채 쓰면 롱폼 본문(그림 컷)이 통째로 빠지므로 넉넉하게 다시
@@ -1098,7 +1107,7 @@ def match_images(cfg, slots, images):
     content.append({"type": "text", "text": '설명 없이 JSON 하나만 출력: {"1": "자리", "2": "자리", ...} (그림 번호 → 자리 이름, 자리 목록에 있는 이름 그대로)'})
     out = {}
     for _try in range(2):
-        r = c.messages.create(model=cfg["claude_model"], max_tokens=2000,
+        r = c.messages.create(model=cfg["claude_model"], max_tokens=2000, **({} if cfg.get("claude_thinking") else {"thinking": {"type": "disabled"}}),
                               system="You match images to slots. Reply with ONLY a JSON object, no other text.",
                               messages=[{"role": "user", "content": content}])
         txt = "".join(b.text for b in r.content if getattr(b, "type", "") == "text")
