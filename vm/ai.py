@@ -1081,6 +1081,39 @@ JSON 하나만 출력: {{"컷번호": ["가운데 화면", "끝 화면"], ...}}"
     return {str(k): v for k, v in out.items() if isinstance(v, list)}
 
 
+def fix_visuals(cfg, data):
+    """나레이션과 안 맞는 그림 문구(visual·shots)를 찾아 그 컷만 다시 씀. 반환: 고친 컷 번호 목록"""
+    items = []
+    for c in data.get("cuts", []):
+        if c.get("kind") != "image":
+            continue
+        items.append({"no": c["no"], "narration": c.get("narration_ko") or c.get("narration", ""),
+                      "visual": c.get("visual", ""), "shots": list(c.get("shots") or [])})
+    if not items:
+        return []
+    prompt = f"""아래 영상 대본의 그림 컷마다, 그림 문구(visual = 첫 화면, shots = 가운데·끝 화면)가 그 컷의 나레이션 내용과 맞는지 하나하나 확인하세요.
+다른 컷 이야기를 그리고 있거나(예: 나레이션은 오행 이야기인데 그림은 설날 떡국 상), 나레이션과 상관없는 장면이면 '안 맞음'입니다.
+안 맞는 컷만 골라, 그 나레이션의 앞·가운데·끝부분에 딱 맞는 화면 3개를 영어로 새로 써 주세요. 맞는 컷은 절대 넣지 마세요.
+얼굴은 아주 가깝게(눈동자까지) 또는 이야기 속 물건 아주 가까이, 멀리서 찍은 장면 금지, 한 장에 한 장면, 글자 없이.
+{IMAGE_RULES_KO}
+등장인물: {data.get('characters','')}
+컷 목록: {json.dumps(items, ensure_ascii=False)}
+JSON 하나만 출력 (안 맞는 컷이 없으면 {{}}): {{"컷번호": {{"visual": "첫 화면", "shots": ["가운데 화면", "끝 화면"]}}, ...}}"""
+    out = _json_from(_claude(cfg, prompt, max_tokens=8000))
+    from .soften import soften
+    by_no = {str(c["no"]): c for c in data.get("cuts", []) if c.get("kind") == "image"}
+    fixed = []
+    for k, v in (out or {}).items():
+        c = by_no.get(str(k))
+        if not c or not isinstance(v, dict) or not (v.get("visual") or "").strip():
+            continue
+        c["visual"] = soften(v["visual"])
+        if isinstance(v.get("shots"), list) and v["shots"]:
+            c["shots"] = [soften(x) for x in v["shots"]][:2]
+        fixed.append(int(c["no"]))
+    return sorted(fixed)
+
+
 def pick_key_scenes(cfg, data):
     """썸네일에 쓸 핵심 장면 2곳(컷 번호)을 고름 — 가장 감정이 큰 순간·반전 순간"""
     items = [{"no": c["no"], "text": (c.get("line") or c.get("narration", ""))[:120], "visual": c.get("visual", "")[:150]}
