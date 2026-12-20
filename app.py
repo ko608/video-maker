@@ -397,9 +397,13 @@ if page == "① 분석·대본":
     chs = channels()
     ch_name = st.selectbox("우리 채널", list(chs))
     ch = dict(chs[ch_name])
-    _lang = st.radio("🌏 말하는 언어", ["🇰🇷 한국어", "🇯🇵 일본어 (日本語)"], horizontal=True, key="vm_lang",
-                     help="일본어: 대사·나레이션·자막·제목·태그를 일본어로 쓰고, 칸마다 한국어 뜻을 같이 보여 줘요. 플로우·목소리도 일본어로 말해요.")
-    is_ja_ = _lang.startswith("🇯🇵")
+    if ch.get("lang") == "ja":   # 일본 채널(오누리 등)은 언어를 고를 것 없이 늘 일본어
+        st.caption("🌏 말하는 언어: 🇯🇵 일본어 — 이 채널은 일본어 전용이에요.")
+        is_ja_ = True
+    else:
+        _lang = st.radio("🌏 말하는 언어", ["🇰🇷 한국어", "🇯🇵 일본어 (日本語)"], horizontal=True, key="vm_lang",
+                         help="일본어: 대사·나레이션·자막·제목·태그를 일본어로 쓰고, 칸마다 한국어 뜻을 같이 보여 줘요. 플로우·목소리도 일본어로 말해요.")
+        is_ja_ = _lang.startswith("🇯🇵")
     if is_ja_:
         ch["lang"] = "ja"
         st.caption("🇯🇵 일본어 영상 — 대본 표에 '뜻(한국어)' 칸이 같이 나와요. 대표님이 한국어 대본을 넣으면 내용은 그대로 두고 일본어로 옮겨 줘요.")
