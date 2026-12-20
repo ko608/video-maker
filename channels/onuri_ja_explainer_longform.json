@@ -14,15 +14,17 @@
   "사실과 다른 과장 금지: '100% 맞는다', '운명이 정해져 있다' 같은 단정·겁주기 금지. 전통에서 '그렇게 본다'는 관점으로. 의학·투자·법률 조언 금지.",
   "맨 앞 대사 영상 3컷(opening)은 오누리 선녀 혼자 카메라를 보고 말한다(상대역 없음, line2 비움). 일본어 26~36자, 밝고 다정한 말투, 첫 컷 첫 문장은 궁금증을 여는 질문으로.",
   "본문은 모두 그림+나레이션(kind image). 컷마다 나레이션 일본어 180~230자(약 30초).",
-  "[그림] 밝고 깨끗한 화면. 오누리 선녀가 설명하는 컷은 늘 같은 한옥 방 배경·같은 금 비녀·손에 아무것도 들지 않음. 설명 대상 컷은 클로즈업으로: 한지에 붓글씨로 쓴 여덟 글자(글자는 흐릿하게, 읽히는 글자 넣지 않기), 오행을 나타내는 나무·불·흙·쇠·물 소품, 설날 한복 차림 가족의 밥상, 서울 골목의 아늑한 사주카페 테이블(찻잔과 한지 노트), 테이블 위에 펼친 타로카드 세 장(카드 그림은 오리지널 문양, 실제 상업 덱 그림 금지). 실존 인물 얼굴 금지.",
-  "마지막 컷: '生年月日だけで、あなたの四柱を無料で見られます。概要欄のリンクから、のぞいてみてくださいね。オヌリ仙女でした。'로 끝낸다."
+  "[그림 — 글자 절대 금지] 어떤 그림에도 한자·한글·일본어·영어 글자가 보이면 안 된다: 한지·종이·족자·병풍·책·간판·카드·휴대폰 화면 모두 글자 없이 빈 면이나 무늬만. 붓글씨·서예 장면, 글자가 쓰인 사주단자·부적·족자는 그리지 않는다(사주단자는 '접힌 빈 한지 봉투'로, 사주 여덟 글자는 '나무·불·흙·쇠·물 다섯 가지 소품'으로 대신 보여 준다).",
+  "마지막 컷: '生年月日だけで、あなたの四柱を無料で見られます。概要欄のリンクから、のぞいてみてくださいね。オヌリ仙女でした。'로 끝낸다.",
+  "[선녀 컷 비율] 오누리 선녀가 나오는 그림은 전체 그림 컷의 1/3 이하. 나머지는 나레이션 내용에 딱 맞는 사물·장면 클로즈업: 오행 다섯 소품(새싹 화분·촛불·흙 그릇·놋그릇·물그릇), 설날 한복 차림 가족의 떡국 밥상, 접힌 빈 한지 봉투와 비단 보자기, 결혼식 날 달력 대신 꽃과 반지, 아기 배냇저고리, 서울 골목 사주카페의 찻잔과 빈 노트, 휴대폰과 커피(화면은 빈 무늬), 원목 탁자 위 타로카드 세 장(오리지널 무늬, 글자 없음). 컷마다 장면이 서로 달라야 한다.",
+  "[선녀 모습 고정] 선녀는 늘 같은 모습: 짙은 자주색 저고리, 낮게 쪽진 머리에 금 비녀 하나, 같은 밝은 한옥 방, 손은 비어 있음 — 카드·찻잔·붓을 만지거나 들지 않는다. 흰 한복·풀어 내린 긴 머리 금지."
  ],
  "upload": {
   "description_tail": "🔮 生年月日だけで韓国式サジュを無料鑑定 → https://sajujapangi.com/ja/\n\n※この動画はAIで作成した画像・音声を使用しています。占いは自分を知るための参考としてお楽しみください。",
   "base_tags": "韓国占い,サジュ,四柱推命,韓国式四柱推命,韓国文化,タロット,韓国タロット,占いカフェ,サジュカフェ,土亭秘訣,五行,オヌリ仙女,開運,運勢,2027年運勢",
   "pinned_tail": "あなたが韓国で占ってみたいことは何ですか？コメントで教えてください🌸"
  },
- "visual_style": "Bright clean daylight, evenly lit, high-key, no dim or moody lighting, no haze, crisp sharp subjects, natural vivid colors. Korean TV-documentary/variety look (not a cinematic movie look), close-ups that fill the frame. The hanbok fortune teller (Onuri) always appears exactly the same: same bright hanok room with a white hanji-paper wooden lattice window behind her, one gold binyeo hairpin in a low chignon, hands always empty (no fan, no cards, no props), expressive empty-hand gestures, face large and sharp. Objects shown in tight close-up on light wooden tables. horizontal 16:9, single scene, no collage, no split screen, no readable text, no subtitles, no watermark.",
+ "visual_style": "Bright clean daylight, evenly lit, high-key, no dim or moody lighting, no haze, crisp sharp subjects, natural vivid colors. Korean TV-documentary/variety look (not a cinematic movie look), close-ups that fill the frame. The hanbok fortune teller (Onuri) always appears exactly the same: deep plum/maroon jeogori hanbok (never white hanbok, never long loose hair), same bright hanok room with a white hanji-paper wooden lattice window behind her, one gold binyeo hairpin in a low chignon, hands always empty (no fan, no cards, no props), expressive empty-hand gestures, face large and sharp. Objects shown in tight close-up on light wooden tables. horizontal 16:9, single scene, no collage, no split screen, ABSOLUTELY NO TEXT anywhere — no Chinese characters, no kanji, no hangul, no calligraphy, no letters on paper, scrolls, folding screens, books, signs, cards or phone screens (all blank or plain patterns), no subtitles, no watermark.",
  "ref_image": "oneuli_ref.png",
  "explainer": true
 }
