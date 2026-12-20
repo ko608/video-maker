@@ -330,6 +330,9 @@ def _write_long(cfg, channel, analysis, topic, ref_rule=None, keep_len=False):
         analysis=analysis or "(분석 없음)", topic=topic or "(자유 주제)",
         ncuts=channel["cuts"], nchap=channel.get("chapters", 5), nopen=int(channel.get("opening_videos", 3)),
         nvid=int(channel.get("chapter_videos", 2)), image_rules=IMAGE_RULES_KO)
+    if channel.get("explainer"):   # 해설형: 드라마 작법 대신 정보 해설 — 가상 인물·반전 없이, 넣은 대본은 그대로
+        prompt = ("[가장 먼저 — 이 영상은 드라마가 아닌 정보 해설 영상입니다] 아래 글의 드라마·반전·인물 지시는 무시하고, [채널 규칙]과 주제·메모의 대본을 따르세요. "
+                  "대본이 있으면 문장을 그대로 쓰고 컷만 나눠 visual을 붙이세요. characters와 core는 짧게 적어도 됩니다.\n\n") + prompt
     data = _json_from(_claude(cfg, prompt, max_tokens=min(64000, int(channel['cuts']) * 450 + 3000)))
     if not data.get("chapters"):   # 본문(그림 컷)이 빠지고 첫 대사 영상만 온 경우 — 한 번 더
         data = _json_from(_claude(cfg, prompt + "\n\n(중요: opening 뒤에 chapters와 그 안의 그림 컷(cuts)까지 끝까지 완성해서, 설명 없이 JSON 하나만 출력하세요.)", max_tokens=64000))
@@ -340,7 +343,7 @@ def _write_long(cfg, channel, analysis, topic, ref_rule=None, keep_len=False):
     target_chars = int(minutes * 60 * 6.5)          # 나레이션 1초 ≈ 6.5자(띄어쓰기 포함)
     chs = data.get("chapters", [])
     have = sum(len(c.get("narration", "")) for chp in chs for c in chp.get("cuts", []))
-    if chs and have < target_chars * 0.85 and not keep_len:   # 따라 만들기 + 원본 길이 그대로면 늘리지 않음
+    if chs and have < target_chars * 0.85 and not keep_len and not channel.get("explainer"):   # 해설형은 드라마식 늘리기 안 함   # 따라 만들기 + 원본 길이 그대로면 늘리지 않음
         per = target_chars // len(chs)
         outline = " / ".join(f"{i + 1}장 {c_.get('title','')}" for i, c_ in enumerate(chs))
         from concurrent.futures import ThreadPoolExecutor
@@ -649,6 +652,8 @@ def story_check(cfg, channel, prompt, data):
 
 def long_story_check(cfg, channel, analysis, topic, data):
     """롱폼 대본을 시청자 눈으로 점검 — 한 줄로 이해되나, 큰 반전이 하나인가. 아니면 문제점을 짚어 한 번 다시 쓰기"""
+    if channel.get("explainer"):   # 해설형(정보) 롱폼은 반전 점검 안 함
+        return data
     try:
         parts = []
         for c in data.get("cuts", []):   # _write_long 결과는 장(chapter)이 컷 목록으로 펼쳐져 있음

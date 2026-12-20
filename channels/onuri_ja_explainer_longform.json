@@ -1,0 +1,28 @@
+{
+ "id": "onuri_ja_explainer_longform",
+ "name": "🇯🇵 オヌリ仙女 · 일본어 정보 롱폼 (한국 사주·타로 소개, 10분 안팎)",
+ "format": "longform",
+ "lang": "ja",
+ "cuts": 18,
+ "chapters": 3,
+ "opening_videos": 3,
+ "chapter_videos": 0,
+ "rules": [
+  "[정보형 해설 롱폼 — 위의 '오디오 드라마' 형식보다 우선] 이야기(드라마)가 아니라 오누리 선녀(オヌリ仙女)가 일본 시청자에게 한국 사주·타로 문화를 차분히 소개하는 해설 영상이다. 가상의 등장인물·사건·반전은 만들지 않는다.",
+  "[대본을 넣은 경우] 주제·메모에 대본이 있으면 순서·내용·문장을 최대한 그대로 쓰고, 컷 나누기와 visual만 붙인다. 없는 사실을 보태지 않는다.",
+  "나레이션은 전부 자연스러운 일본어 です・ます체, 어려운 한자어는 쉽게 풀어 쓴다. 한국어 낱말은 「사주（サジュ）」처럼 한글+가타카나 읽기로 처음 한 번 소개한다.",
+  "사실과 다른 과장 금지: '100% 맞는다', '운명이 정해져 있다' 같은 단정·겁주기 금지. 전통에서 '그렇게 본다'는 관점으로. 의학·투자·법률 조언 금지.",
+  "맨 앞 대사 영상 3컷(opening)은 오누리 선녀 혼자 카메라를 보고 말한다(상대역 없음, line2 비움). 일본어 26~36자, 밝고 다정한 말투, 첫 컷 첫 문장은 궁금증을 여는 질문으로.",
+  "본문은 모두 그림+나레이션(kind image). 컷마다 나레이션 일본어 180~230자(약 30초).",
+  "[그림] 밝고 깨끗한 화면. 오누리 선녀가 설명하는 컷은 늘 같은 한옥 방 배경·같은 금 비녀·손에 아무것도 들지 않음. 설명 대상 컷은 클로즈업으로: 한지에 붓글씨로 쓴 여덟 글자(글자는 흐릿하게, 읽히는 글자 넣지 않기), 오행을 나타내는 나무·불·흙·쇠·물 소품, 설날 한복 차림 가족의 밥상, 서울 골목의 아늑한 사주카페 테이블(찻잔과 한지 노트), 테이블 위에 펼친 타로카드 세 장(카드 그림은 오리지널 문양, 실제 상업 덱 그림 금지). 실존 인물 얼굴 금지.",
+  "마지막 컷: '生年月日だけで、あなたの四柱を無料で見られます。概要欄のリンクから、のぞいてみてくださいね。オヌリ仙女でした。'로 끝낸다."
+ ],
+ "upload": {
+  "description_tail": "🔮 生年月日だけで韓国式サジュを無料鑑定 → https://sajujapangi.com/ja/\n\n※この動画はAIで作成した画像・音声を使用しています。占いは自分を知るための参考としてお楽しみください。",
+  "base_tags": "韓国占い,サジュ,四柱推命,韓国式四柱推命,韓国文化,タロット,韓国タロット,占いカフェ,サジュカフェ,土亭秘訣,五行,オヌリ仙女,開運,運勢,2027年運勢",
+  "pinned_tail": "あなたが韓国で占ってみたいことは何ですか？コメントで教えてください🌸"
+ },
+ "visual_style": "Bright clean daylight, evenly lit, high-key, no dim or moody lighting, no haze, crisp sharp subjects, natural vivid colors. Korean TV-documentary/variety look (not a cinematic movie look), close-ups that fill the frame. The hanbok fortune teller (Onuri) always appears exactly the same: same bright hanok room with a white hanji-paper wooden lattice window behind her, one gold binyeo hairpin in a low chignon, hands always empty (no fan, no cards, no props), expressive empty-hand gestures, face large and sharp. Objects shown in tight close-up on light wooden tables. horizontal 16:9, single scene, no collage, no split screen, no readable text, no subtitles, no watermark.",
+ "ref_image": "oneuli_ref.png",
+ "explainer": true
+}
