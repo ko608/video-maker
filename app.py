@@ -12,6 +12,13 @@ sys.path.insert(0, str(Path(__file__).parent))
 from vm import config, ai, assemble, yt  # noqa: E402
 
 st.set_page_config(page_title="영상 자판기", page_icon="🎬", layout="wide")
+# 크롬 자동 번역 막기 — 번역이 켜지면 화면이 꼬여 컷이 두 번 보이거나(중복) 순서가 뒤섞이고 removeChild 오류가 남
+import streamlit.components.v1 as _cmp
+_cmp.html("""<script>
+const d = window.parent.document, h = d.documentElement;
+h.setAttribute('lang', 'ko'); h.setAttribute('translate', 'no'); h.classList.add('notranslate');
+if (!d.querySelector('meta[name=google]')) { const m = d.createElement('meta'); m.name = 'google'; m.content = 'notranslate'; d.head.appendChild(m); }
+</script>""", height=0)
 cfg = config.load()
 
 st.markdown("""<style>
