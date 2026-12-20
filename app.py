@@ -1032,16 +1032,16 @@ if page == "② 재료 만들기":
         groups_ = [body_[i:i + CH_] for i in range(0, len(body_), CH_)] or [[]]
         if len(groups_) == 1:
             st.text_area("① 그림 전체 문구 (그림 번호 c01, c02 … 차례대로) — 복사해서 플로우 채팅창에 한 번에" if seqm else "① 그림 전체 문구 (그림 컷만 — 2, 2-2, 2-3, 4 … 순서) — 복사해서 플로우 채팅창에 한 번에",
-                         "\n".join(head_ + groups_[0]), height=220, key="flow_all")
+                         "\n".join(head_ + groups_[0]), height=220, key=f"flow_all_{abs(hash(chr(10).join(groups_[0]))) % 10**8}")
         else:
             st.info(f"그림이 {len(body_)}장이라 {len(groups_)}묶음으로 나눴어요(한 번에 20장까지). 플로우는 한 번에 24장까지 되지만 넘치면 인물·시대를 잊고 뒤죽박죽 그려요. "
                     "**묶음마다 플로우 새 채팅창**을 열고, 인물 기준 그림을 첨부한 뒤 붙여 넣으세요. (묶음마다 규칙·인물 설명이 다시 들어 있어요)")
             for gi_, g_ in enumerate(groups_, 1):
                 st.text_area(f"① 그림 문구 {gi_}/{len(groups_)}묶음 ({g_[0].split(']')[0][1:]} ~ {g_[-1].split(']')[0][1:]})",
-                             "\n".join(head_ + g_), height=180, key=f"flow_all_{gi_}")
+                             "\n".join(head_ + g_), height=180, key=f"flow_all_{gi_}_{abs(hash(chr(10).join(g_))) % 10**8}")
         if len(vid_lines) > 2:
             st.text_area("②-1 대사 영상 문구 한 번에 — ①의 그림이 다 나온 뒤, 같은 채팅창에 이어서 붙여 넣기",
-                         "\n".join(soften(x) for x in vid_lines), height=150, key="flow_vids")
+                         "\n".join(soften(x) for x in vid_lines), height=150, key=f"flow_vids_{abs(hash(chr(10).join(vid_lines))) % 10**8}")
         empty = [int(c["no"]) for c in data["cuts"] if not cut_file(p, int(c["no"]))]
         with st.expander("📂 받은 순서대로 넣기 (가장 정확) — 다운로드 폴더에서 '받은 시간 순서'로 바로 가져오기", expanded=True):
             st.caption("플로우에서 그림을 1번부터 차례로 받았다면, 받은 시간 순서 = 컷 순서예요. "
@@ -1377,7 +1377,7 @@ if page == "② 재료 만들기":
                         "(더 부유하거나 현대식으로 바꾸지 말 것), 각 그림은 그 나레이션 순간의 동작·물건·표정 그대로, 눈은 항상 뜨고 감정이 보이게(눈 감은 얼굴·무표정 금지), 화면 비율에 꽉 차게(위아래·양옆 빈 띠 없이), 뒤는 흐리고 이름 없는 다른 사람 없이, 정지 그림은 열쇠 물건 클로즈업이나 인물 얼굴 클로즈업(멀리서 형체만 보이는 장면 금지), 인물은 옛날 이야기라도 단정하고 깔끔하게, 얼굴은 아주 가깝게(얼굴이 화면을 거의 채우고 눈동자까지 또렷하게 보여 감정이 읽히게), 두 사람이 대화하는 장면이면 서로 마주 보게 — 상대는 카메라 바로 앞에 어깨·뒷머리만 걸쳐 보이고(오버 더 숄더) 주인공 얼굴을 크게(상대가 주인공 뒤쪽에 서 있으면 안 됨), 주변은 흐리고 단순하게(지저분한 물건 없이), 한 장에 한 장면만(여러 칸·분할 화면·콜라주 금지), 글자·자막 없이. 평범한 일반인 얼굴(화장 옅게, 자연스러운 피부). "
                         + f"등장인물: {data.get('characters','')}")
             flow = soften(flow)
-            m.text_area("플로우에 넣을 문구 (복사) — 맨 위가 이 컷만의 장면", flow, height=170, key=f"flow{no}")
+            m.text_area("플로우에 넣을 문구 (복사) — 맨 위가 이 컷만의 장면", flow, height=170, key=f"flow{no}_{abs(hash(flow)) % 10**8}")
             up = m.file_uploader("플로우에서 받은 파일 올리기", type=["png", "jpg", "jpeg", "webp", "mp4", "mov"], key=f"up{no}")
             if new_upload(f"{p.name}_{no}", up):
                 for old in (p / "재료").glob(f"{no:02d}.*"):
