@@ -512,6 +512,22 @@ def lang_of(data):
     return "ja" if is_ja(txt) else "ko"
 
 
+_HANGUL = re.compile(r"[가-힣]")
+
+
+def is_ko(text):
+    """한글은 있는데 일본 글자(가나)가 없으면 한국어로 남은 글"""
+    t = text if isinstance(text, str) else " ".join(x for x in (text or []) if isinstance(x, str))
+    return bool(_HANGUL.search(t or "")) and not is_ja(t)
+
+
+def korean_left(data):
+    """일본어 영상인데 한국어로 남은 칸 수 (대사·나레이션·제목·설명·썸네일)"""
+    n = sum(1 for c in (data or {}).get("cuts", []) for k in ("line", "line2", "narration") if is_ko(c.get(k)))
+    n += sum(1 for k in ("title_options", "title", "description", "thumbnail") if is_ko((data or {}).get(k)))
+    return n
+
+
 LANG_EN = {"ko": "Korean", "ja": "Japanese"}
 JA_CTA_MID = "続きが気になる方は、チャンネル登録をお願いします。"
 JA_CTA_END = "最後まで見てくださって、ありがとうございました。チャンネル登録といいねで応援してくださいね。"
@@ -544,6 +560,20 @@ def write_script(cfg, channel, analysis="", topic="", follow=False, cast="", len
         data["variety"] = card
     if isinstance(data, dict) and channel.get("lang") == "ja":
         data["lang"] = "ja"
+        data = ensure_ja(cfg, data)
+    return data
+
+
+def ensure_ja(cfg, data):
+    """일본어 영상인데 대사·나레이션·제목이 한국어로 남은 칸이 있으면 그 칸만 일본어로 옮김
+    (AI가 앞 컷만 일본어로 쓰고 뒤는 한국어로 쓰는 일이 있음 → 플로우가 한국어로 말해 버림)"""
+    try:
+        if korean_left(data):
+            data = translate_script_ja(cfg, data, only_korean=True)
+            if korean_left(data):   # 한 번 더
+                data = translate_script_ja(cfg, data, only_korean=True)
+    except Exception:
+        pass
     return data
 
 
@@ -859,13 +889,29 @@ def flow_video_ja(c, characters="", solo=False, seconds=8, ratio="vertical 9:16"
     return t
 
 
-def translate_script_ja(cfg, data):
+def translate_script_ja(cfg, data, only_korean=False):
     """이미 만든 한국어 대본을 일본어로 — 대사·나레이션·제목·설명·태그·썸네일만 바꾸고, 장면(그림·영상 묘사)은 그대로 둠.
-    한국어 원문은 line_ko·line2_ko·narration_ko에 남김"""
-    cuts = [{"no": c["no"], "line": c.get("line", ""), "line2": c.get("line2", ""), "narration": c.get("narration", "")}
-            for c in data.get("cuts", [])]
-    src = {"title_options": data.get("title_options") or [data.get("title", "")], "description": data.get("description", ""),
-           "pinned_comment": data.get("pinned_comment", ""), "thumbnail": data.get("thumbnail", []), "cuts": cuts}
+    한국어 원문은 line_ko·line2_ko·narration_ko에 남김.
+    only_korean=True: 일본어 대본인데 한국어로 남은 칸(컷·제목 등)만 골라서 옮김 — 이미 일본어인 칸은 그대로"""
+    if only_korean:
+        cuts = [{"no": c["no"], **{k: (c.get(k, "") if is_ko(c.get(k)) else "") for k in ("line", "line2", "narration")}}
+                for c in data.get("cuts", []) if any(is_ko(c.get(k)) for k in ("line", "line2", "narration"))]
+        src = {"cuts": cuts}
+        if is_ko(data.get("title_options")) or is_ko(data.get("title")):
+            src["title_options"] = data.get("title_options") or [data.get("title", "")]
+        for k in ("description", "pinned_comment", "thumbnail"):
+            if is_ko(data.get(k)):
+                src[k] = data.get(k)
+        if is_ko(data.get("tags")):
+            src["tags"] = data.get("tags")
+        if not cuts and len(src) == 1:
+            data["lang"] = "ja"
+            return data
+    else:
+        cuts = [{"no": c["no"], "line": c.get("line", ""), "line2": c.get("line2", ""), "narration": c.get("narration", "")}
+                for c in data.get("cuts", [])]
+        src = {"title_options": data.get("title_options") or [data.get("title", "")], "description": data.get("description", ""),
+               "pinned_comment": data.get("pinned_comment", ""), "thumbnail": data.get("thumbnail", []), "cuts": cuts}
     prompt = ("아래 한국어 영상 대본을 일본 시청자용으로 옮겨 주세요. 뜻·흐름·순서는 그대로, 말투는 일본 사람이 실제로 쓰는 자연스럽고 친근한 です・ます체 "
               "(번역투 금지, 짧은 문장). 8초 대사(line+line2)는 일본어 26~40자. 나레이션은 같은 길이로. "
               "띠는 일본식(うさぎ年, いのしし年 …), 사주는 '韓国式サジュ（四柱推命）', 오늘이 선녀는 'オヌリ仙女'. "
@@ -882,11 +928,14 @@ def translate_script_ja(cfg, data):
         if not o:
             continue
         for k in ("line", "line2", "narration"):
+            if only_korean and not is_ko(c.get(k)):
+                continue
             if (c.get(k) or "").strip() and (o.get(k) or "").strip():
-                c[k + "_ko"] = c[k]
+                if not is_ko(c.get(k + "_ko")) or not only_korean:
+                    c[k + "_ko"] = c[k]
                 c[k] = o[k].strip()
     for k in ("title_options", "description", "pinned_comment", "tags", "thumbnail"):
-        if out.get(k):
+        if out.get(k) and (not only_korean or k in src):
             data[k] = out[k]
     if data.get("title_options"):
         data["title"] = data["title_options"][0]
@@ -984,6 +1033,7 @@ def script_from_text(cfg, channel, title, text):
     data = _script_from_text(cfg, channel, title, text)
     if isinstance(data, dict) and channel.get("lang") == "ja":
         data["lang"] = "ja"
+        data = ensure_ja(cfg, data)
     return data
 
 

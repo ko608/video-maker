@@ -689,6 +689,16 @@ if page == "② 재료 만들기":
                         save_script(p, data)
                     st.success("일본어로 바꿨어요. 아래 플로우 문구가 'LANGUAGE: JAPANESE ONLY'로 바뀌었어요.")
                     st.rerun()
+        elif ai.korean_left(data):   # 일본어 영상인데 한국어로 남은 컷이 있음 → 그 칸만 일본어로
+            _left = [str(c["no"]) for c in data.get("cuts", []) if any(ai.is_ko(c.get(k)) for k in ("line", "line2", "narration"))]
+            st.warning("⚠️ 일본어 영상인데 한국어로 남은 곳이 있어요"
+                       + (f" — 컷 {', '.join(_left)}" if _left else "") + ". 이대로 두면 그 컷은 플로우·목소리가 한국어로 말해요.")
+            if st.button("🇯🇵 한국어로 남은 곳만 일본어로 바꾸기", key="fix_ja"):
+                with st.spinner("남은 한국어를 일본어로 옮기는 중…"):
+                    data = ai.translate_script_ja(cfg, data, only_korean=True)
+                    save_script(p, data)
+                st.success("바꿨어요. 바뀐 대사 컷은 아래 새 플로우 문구로 영상을 다시 만들어 올려 주세요.")
+                st.rerun()
         st.markdown("**방법 A — 자동(API, 유료)**: 버튼 하나로 이미지·대사 영상을 만듭니다.  \n"
                     "**방법 B — 플로우(무료)**: 아래 문구를 플로우에 넣어 만든 뒤, 컷마다 파일을 올리세요.")
         # ---- 👤 등장인물 기준 그림: 모든 컷에서 같은 사람 나오게 ----
