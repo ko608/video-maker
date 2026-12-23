@@ -521,10 +521,19 @@ def is_ko(text):
     return bool(_HANGUL.search(t or "")) and not is_ja(t)
 
 
+def has_ko_line(text):
+    """여러 줄 글(설명·고정 댓글) 가운데 한국어로만 된 줄이 하나라도 있으면 True
+    (설명 끝에 일본어 안내 한 줄이 붙어 있어도 본문이 한국어면 잡아냄)"""
+    if not isinstance(text, str):
+        return is_ko(text)
+    return any(is_ko(l) for l in text.splitlines() if l.strip())
+
+
 def korean_left(data):
     """일본어 영상인데 한국어로 남은 칸 수 (대사·나레이션·제목·설명·썸네일)"""
     n = sum(1 for c in (data or {}).get("cuts", []) for k in ("line", "line2", "narration") if is_ko(c.get(k)))
-    n += sum(1 for k in ("title_options", "title", "description", "thumbnail") if is_ko((data or {}).get(k)))
+    n += sum(1 for k in ("title_options", "title", "thumbnail") if is_ko((data or {}).get(k)))
+    n += sum(1 for k in ("description", "pinned_comment") if has_ko_line((data or {}).get(k)))
     return n
 
 
@@ -902,7 +911,7 @@ def translate_script_ja(cfg, data, only_korean=False):
         if is_ko(data.get("title_options")) or is_ko(data.get("title")):
             src["title_options"] = data.get("title_options") or [data.get("title", "")]
         for k in ("description", "pinned_comment", "thumbnail"):
-            if is_ko(data.get(k)):
+            if (has_ko_line if k != "thumbnail" else is_ko)(data.get(k)):
                 src[k] = data.get(k)
         if is_ko(data.get("tags")):
             src["tags"] = data.get("tags")

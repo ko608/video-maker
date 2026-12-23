@@ -711,7 +711,7 @@ if page == "② 재료 만들기":
                     st.rerun()
         elif ai.korean_left(data):   # 일본어 영상인데 한국어로 남은 컷이 있음 → 그 칸만 일본어로
             _left = [str(c["no"]) for c in data.get("cuts", []) if any(ai.is_ko(c.get(k)) for k in ("line", "line2", "narration"))]
-            st.warning("⚠️ 일본어 영상인데 한국어로 남은 곳이 있어요"
+            st.warning("⚠️ 일본어 영상인데 한국어로 남은 곳이 있어요 (대사·제목·설명·고정 댓글)"
                        + (f" — 컷 {', '.join(_left)}" if _left else "") + ". 이대로 두면 그 컷은 플로우·목소리가 한국어로 말해요.")
             if st.button("🇯🇵 한국어로 남은 곳만 일본어로 바꾸기", key="fix_ja"):
                 with st.spinner("남은 한국어를 일본어로 옮기는 중…"):
