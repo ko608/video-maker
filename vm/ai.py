@@ -1021,6 +1021,8 @@ def clean_upload(data):
         t = t.strip()
         if not t or t.lower() in seen or len(t) > 30:
             continue
+        if data.get("lang") == "ja" and _HANGUL.search(t):   # 일본어 영상에는 한글 태그를 넣지 않음
+            continue
         add = len(t) + (2 if " " in t else 0) + (1 if keep else 0)   # 띄어쓰기 있는 태그는 유튜브가 따옴표를 붙여 셈
         if total + add > 450:
             break
