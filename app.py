@@ -209,7 +209,9 @@ def projects():
 
 
 def load_script(p):
-    return json.loads((p / "script.json").read_text(encoding="utf-8"))
+    d = json.loads((p / "script.json").read_text(encoding="utf-8"))
+    ai.CLIP_SEC = int(d.get("video_seconds", 8))   # 오늘이 쇼츠는 대사 영상 10초
+    return d
 
 
 def save_script(p, data):
@@ -445,8 +447,23 @@ if page == "① 분석·대본":
         st.caption(f"→ 장면 약 {ch['cuts']}개, {ch['chapters']}개 구간으로 써요. 맨 앞 대사 영상 {ch.get('opening_videos', 3)}컷 + "
                    f"구간마다 대사 영상 {ch['chapter_videos']}컷. "
                    f"(자동 그림이면 대략 {ch['cuts'] * 70:,}~{ch['cuts'] * 130:,}원)")
-    elif ch.get("fixed_cuts"):   # 구성이 정해진 채널 (예: 오늘이 선녀 1인 3컷)
-        st.caption(f"🎬 이 채널은 {ch['cuts']}컷 × 8초 대사 영상으로 고정이에요 (약 {ch['cuts'] * 8}초, 빠른 말투).")
+    elif ch.get("fixed_cuts"):   # 구성이 정해진 채널 (예: 오늘이 선녀 1인 쇼츠)
+        vs_ = int(ch.get("video_seconds", 8))
+        ai.CLIP_SEC = vs_
+        if ch.get("length_options"):
+            secs_ = st.radio("⏱ 쇼츠 길이", [f"{x}초" for x in ch["length_options"]], horizontal=True,
+                             index=0, key="oneuli_len", help=f"대사 영상 한 컷이 {vs_}초라 길이 ÷ {vs_} = 컷 수예요")
+            n_ = int(secs_[:-1]) // vs_
+            ch["cuts"] = n_
+            if n_ != 3:
+                mids_ = f"2~{n_ - 1}컷" if n_ > 3 else "2컷"
+                ch["rules"] = list(ch["rules"]) + [
+                    f"[이번 길이 우선 적용 — 위의 3컷 구성보다 우선] 전체 {n_}컷, 모두 kind \"video\"({vs_}초 대사 영상). "
+                    f"1컷은 후킹(위 1컷 규칙), {mids_}은 사주·관상 풀이를 한 단계씩 깊게 이어 간다 — 컷마다 새 정보 하나(이유 → 구체적 예 → 작은 반전 → 숨은 팁 순서로), 앞 컷 말을 되풀이하지 않는다. "
+                    f"{n_}컷(마지막)은 위 3컷(마무리) 규칙대로 끝낸다. 컷 수는 반드시 {n_}개, 컷마다 표정·몸짓·카메라 각도를 다르게."]
+            st.caption(f"🎬 대사 영상 {n_}컷 × {vs_}초 = 약 {n_ * vs_}초 (오늘이 선녀 혼자, 빠른 말투).")
+        else:
+            st.caption(f"🎬 이 채널은 {ch['cuts']}컷 × {vs_}초 대사 영상으로 고정이에요 (약 {ch['cuts'] * vs_}초, 빠른 말투).")
     else:
         mode = st.radio("🎬 구성", ["올영상 (전부 대사 영상)", "섞기 (1·3·5 영상 + 그림·나레이션)"], horizontal=True,
                         help="올영상: 인물들이 대사를 주고받는 영상 컷으로만 — 플로우 영상 개수가 늘어요")
@@ -502,7 +519,10 @@ if page == "① 분석·대본":
                 "대사 영상과 그림 컷을 고르게 섞는다."]
             st.caption(f"🎬 대사 영상은 최대 {mv}컷이라, {sec_n}초는 대사 영상 {mv}컷 + 그림·나레이션 {ni_}컷으로 만들어요.")
     if is_ja_:   # 일본어 규칙은 맨 뒤에 붙여서 앞의 한국어 글자 수·표기 규칙보다 우선
-        ch["rules"] = list(ch["rules"]) + [ai.JA_RULE] + ([ai.JA_ONEULI_END] if str(ch.get("id", "")).startswith("oneuli") else [])
+        ja_rule_ = ai.JA_RULE
+        if int(ch.get("video_seconds", 8)) >= 10:   # 10초 대사 컷은 일본어 글자 수를 늘림
+            ja_rule_ = ja_rule_.replace("8초 대사 컷은 일본어 26~36자(빠른 말투 채널은 최대 40자)", "10초 대사 컷은 일본어 42~52자(빠른 말투로 10초를 꽉 채우는 길이)")
+        ch["rules"] = list(ch["rules"]) + [ja_rule_] + ([ai.JA_ONEULI_END] if str(ch.get("id", "")).startswith("oneuli") else [])
     url = st.text_input("잘 되는 영상 유튜브 링크 (없으면 비워 두고 아래 주제만 써도 됩니다)", key="ref_url")
     vfile = st.file_uploader("📱 또는 영상 파일 올리기 — 인스타 릴스·네이버 클립·틱톡은 휴대폰에 저장한 mp4를 여기에",
                              type=["mp4", "mov", "m4v", "webm"], key="ref_video")
@@ -836,9 +856,9 @@ if page == "② 재료 만들기":
                     st.error(f"오류: {e}")
 
         # ---- 플로우(무료) 한 번에: 전체 문구 + 한꺼번에 올리기 ----
-        short_ = [int(c["no"]) for c in data["cuts"] if c["kind"] == "video" and 0 < len(ai.full_line(c)) < ai.SHORT_LINE]
+        short_ = [int(c["no"]) for c in data["cuts"] if c["kind"] == "video" and 0 < len(ai.full_line(c)) < ai.short_line_for()]
         if short_:
-            st.warning(f"대사 컷 {short_} 의 대사가 {ai.SHORT_LINE}자보다 짧아서 8초 영상에 빈 시간이 남아요.")
+            st.warning(f"대사 컷 {short_} 의 대사가 {ai.short_line_for()}자보다 짧아서 {ai.video_seconds_for()}초 영상에 빈 시간이 남아요.")
             if st.button("✍️ 짧은 대사를 22~32자로 늘리기 (뜻은 그대로, 주고받기로도, 몇 원)"):
                 try:
                     with st.spinner("대사 늘리는 중…"):
@@ -1028,7 +1048,7 @@ if page == "② 재료 만들기":
                 vid_lines.append(f"[{vtag(data, c['no'])}] " + ai.flow_video_ja(c, data.get("characters", ""), solo=str(data.get('channel','')).startswith('oneuli'),
                                                                                ratio="horizontal 16:9" if fmt == "longform" else "vertical 9:16").replace("\n", " / "))
             elif c["kind"] == "video":
-                vid_lines.append(f"[{vtag(data, c['no'])}] 8초 영상, {c.get('speaker_en') or c.get('speaker','')} 말함: \"{c['line']}\""
+                vid_lines.append(f"[{vtag(data, c['no'])}] {ai.video_seconds_for()}초 영상, {c.get('speaker_en') or c.get('speaker','')} 말함: \"{c['line']}\""
                                  + (f" → 이어서 {c.get('speaker2_en') or c.get('speaker2','상대')} 대답: \"{c['line2']}\"" if (c.get('line2') or '').strip() else "")
                                  + (" / 대사는 따옴표 안 일본어 그대로, 자연스러운 일본어 발음으로 말함" if ai.is_ja(c.get("line")) else "")
                                  + " / 듣는 상대는 카메라 앞 어깨 너머로, 말하는 사람은 상대를 마주 보며 / 또박또박 또렷한 발음, 보통 빠르기, 말 겹침·배경음악 없이 / 인물 옷·머리·얼굴은 고정표 그대로" + f" / 장면: {c['visual']} / {ai.acting(c, solo=str(data.get('channel','')).startswith('oneuli'))}" + " / 글자·자막 절대 넣지 말 것")

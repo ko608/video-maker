@@ -627,6 +627,8 @@ def _write_script(cfg, channel, analysis="", topic="", follow=False, cast="", le
                 have.append(t)
         data["tags"] = ",".join(have)
     data["format"] = channel.get("format", "shorts")
+    if channel.get("video_seconds"):
+        data["video_seconds"] = int(channel["video_seconds"])
     if data["format"] != "longform" and not channel.get("fixed_cuts"):
         data = cap_videos(data)
     data = fix_short_lines(cfg, data)
@@ -945,7 +947,11 @@ def translate_script_ja(cfg, data, only_korean=False):
     return data
 
 
-SHORT_LINE = 20   # 8초 영상에 이보다 짧으면 빈 시간이 남음
+SHORT_LINE = 20   # 8초 영상에 이보다 짧으면 빈 시간이 남음 (10초 컷은 아래 short_line_for)
+
+
+def short_line_for():
+    return 30 if CLIP_SEC >= 10 else SHORT_LINE
 
 
 def fill_locks(cfg, data):
@@ -967,15 +973,17 @@ def fill_locks(cfg, data):
 
 def fix_short_lines(cfg, data):
     """짧은 대사를 뜻은 그대로 두고 22~32자로 늘림 (8초 영상에 빈 시간이 안 남게)"""
-    short = [c for c in data.get("cuts", []) if c.get("kind") == "video" and 0 < len(full_line(c)) < SHORT_LINE]
+    short = [c for c in data.get("cuts", []) if c.get("kind") == "video" and 0 < len(full_line(c)) < short_line_for()]
+    sec_ = video_seconds_for()
+    ko_rng, ja_rng = ("55~65", "42~52") if sec_ >= 10 else ("22~32", "26~36")
     if not short:
         return data
     items = {str(c["no"]): {"line": c.get("line", ""), "line2": c.get("line2", ""), "speaker": c.get("speaker", ""), "speaker2": c.get("speaker2", "")} for c in short}
-    prompt = ("아래 영상 대사들이 8초 영상에 비해 너무 짧아서 빈 시간이 남습니다. 뜻·말투·감정은 그대로 두고, "
-              "line과 line2(있으면)를 합쳐 띄어쓰기 포함 22~32자가 되게 자연스럽게 늘려 주세요. 한 사람 대사면 한마디 덧붙이고, "
+    prompt = (f"아래 영상 대사들이 {sec_}초 영상에 비해 너무 짧아서 빈 시간이 남습니다. 뜻·말투·감정은 그대로 두고, "
+              f"line과 line2(있으면)를 합쳐 띄어쓰기 포함 {ko_rng}자가 되게 자연스럽게 늘려 주세요. 한 사람 대사면 한마디 덧붙이고, "
               "상대가 받아치는 말(line2)을 새로 넣어 주고받게 만들어도 됩니다(그때 speaker2도). "
               "돈·병원·내놔 같은 격한 말은 쓰지 마세요.\n"
-              + ("[일본어 대사] 대사는 일본어 그대로 자연스러운 일본어로 늘리고, 길이는 일본어 26~36자로.\n" if lang_of(data) == "ja" else "")
+              + (f"[일본어 대사] 대사는 일본어 그대로 자연스러운 일본어로 늘리고, 길이는 일본어 {ja_rng}자로.\n" if lang_of(data) == "ja" else "")
               + json.dumps(items, ensure_ascii=False) +
               '\nJSON 하나만: {"컷번호": {"line": "...", "line2": "", "speaker2": ""}, ...}')
     try:
@@ -994,9 +1002,12 @@ def fix_short_lines(cfg, data):
     return data
 
 
+CLIP_SEC = 8   # 대사 영상 한 컷 길이 — 기본 8초, 채널·프로젝트가 정하면 그 값(오늘이 쇼츠 10초)
+
+
 def video_seconds_for(line=None):
-    """대사 영상은 모두 8초 (플로우에서 4초·6초는 만들어지지 않음)"""
-    return 8
+    """대사 영상 한 컷 길이 (기본 8초 — 플로우에서 4초·6초는 만들어지지 않음. 오늘이 쇼츠는 10초)"""
+    return CLIP_SEC
 
 
 # ---------------- 2-0. 대표님이 쓴 대본 그대로 → 컷 나누기 ----------------
@@ -1338,8 +1349,17 @@ def make_video(cfg, prompt, out_path, first_frame=None, aspect="9:16", log=print
             msg = str(e)
             if "exceeded your current quota" in msg or "billing" in msg.lower():
                 raise RuntimeError("대사 영상은 구글 결제(Billing)를 켜야 만들 수 있어요.")
-            errors.append(f"{m}: {msg[:80]}")
-            continue
+            op = None
+            if int(cfg.get("video_seconds", 8)) > 8 and "duration" in msg.lower():   # 10초를 못 만드는 모델이면 8초로
+                try:
+                    kw["config"] = types.GenerateVideosConfig(aspect_ratio=aspect, duration_seconds=8, number_of_videos=1)
+                    op = client.models.generate_videos(**kw)
+                    log("   (이 모델은 10초가 안 돼서 8초로 만들어요)")
+                except Exception as e2:
+                    msg = str(e2)
+            if op is None:
+                errors.append(f"{m}: {msg[:80]}")
+                continue
         log(f"   ({m} 모델로 만드는 중)")
         waited = 0
         while not op.done:
