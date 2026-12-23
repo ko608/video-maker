@@ -570,7 +570,7 @@ def write_script(cfg, channel, analysis="", topic="", follow=False, cast="", len
     if isinstance(data, dict) and channel.get("lang") == "ja":
         data["lang"] = "ja"
         data = ensure_ja(cfg, data)
-    return data
+    return clean_upload(data)
 
 
 def ensure_ja(cfg, data):
@@ -1008,6 +1008,33 @@ def fix_short_lines(cfg, data):
                     c["speaker2"] = str(o["speaker2"])
     except Exception:
         pass
+    return data
+
+
+def clean_upload(data):
+    """유튜브가 '동영상을 저장하지 못했습니다'로 거부하는 것 미리 정리:
+    태그 합계 500자 넘음, 태그·제목·설명 속 < > 기호, 제목 100자 넘음, 설명 5000자 넘음"""
+    if not isinstance(data, dict):
+        return data
+    seen, keep, total = set(), [], 0
+    for t in str(data.get("tags", "")).replace("#", "").replace("<", "").replace(">", "").split(","):
+        t = t.strip()
+        if not t or t.lower() in seen or len(t) > 30:
+            continue
+        add = len(t) + (2 if " " in t else 0) + (1 if keep else 0)   # 띄어쓰기 있는 태그는 유튜브가 따옴표를 붙여 셈
+        if total + add > 450:
+            break
+        seen.add(t.lower()); keep.append(t); total += add
+    data["tags"] = ",".join(keep)
+    for k in ("title", "description", "pinned_comment"):
+        if isinstance(data.get(k), str):
+            data[k] = data[k].replace("<", "〈").replace(">", "〉")
+    if isinstance(data.get("title_options"), list):
+        data["title_options"] = [str(x).replace("<", "〈").replace(">", "〉")[:100] for x in data["title_options"]]
+    if isinstance(data.get("title"), str):
+        data["title"] = data["title"][:100]
+    if isinstance(data.get("description"), str):
+        data["description"] = data["description"][:4900]
     return data
 
 

@@ -211,7 +211,7 @@ def projects():
 def load_script(p):
     d = json.loads((p / "script.json").read_text(encoding="utf-8"))
     ai.CLIP_SEC = int(d.get("video_seconds", 8))   # 오늘이 쇼츠는 대사 영상 10초
-    return d
+    return ai.clean_upload(d)   # 유튜브가 거부하는 태그 길이·기호 미리 정리
 
 
 def save_script(p, data):
