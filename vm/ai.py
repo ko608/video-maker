@@ -437,6 +437,23 @@ DELIVERY_EN = ("Delivery like a TV drama climax, not a calm chat: strong emotion
                "the listener is in the foreground (over-the-shoulder, facing the speaker) and visibly reacts (freezes, eyes widen).")
 
 
+def solo_flow(c, seconds=10, ja=False, ratio="vertical 9:16"):
+    """오늘이 선녀 1인 쇼츠용 아주 짧은 플로우(옴니) 문구 — 기준(시작) 그림이 인물·옷·배경을 다 담고 있으니
+    길게 쓰면 정책 거절이 잦음. 대사·연기·지킬 것 3가지만."""
+    line = (c.get("line") or "").strip()
+    own_ko = (c.get("acting") or "").strip()
+    own_en = (c.get("acting_en") or "").strip()
+    if ja:
+        return (f"Continue from the attached image: the same woman talks straight to the camera. {ratio}, {seconds} seconds.\n"
+                f"She says in natural Japanese, exactly once: \"{line}\"\n"
+                f"Acting: {own_en or 'lively and quick, expressive eyes and eyebrows, a knowing smile at the end'}. Close-up on her face.\n"
+                "Keep: same outfit, hair and background as the image the whole time. No other people. No text or subtitles.")
+    return (f"첨부한 그림 속 여성이 카메라를 보며 말하는 {'세로' if '9:16' in ratio else '가로'} {seconds}초 영상.\n"
+            f"대사: \"{line}\"\n"
+            f"연기: {own_ko or '빠르고 생기 있게, 눈빛·눈썹이 크게 움직이고 끝에 다 안다는 듯한 미소'}. 얼굴 가까이.\n"
+            "지킬 것: 옷·머리·배경은 처음부터 끝까지 그림 그대로, 다른 사람 나오지 않음, 자막 없이.")
+
+
 def acting(c, en=False, solo=False):
     """대사 컷 연출 한 줄: 대본의 acting이 있으면 그것 + 카메라(컷 번호로 돌려 가며 매번 다르게).
     대본에 acting이 없을 때만 기본 몸동작을 붙임. solo=True(오늘이 선녀 1인 채널)는 물건·일어서기 없이 카메라·말투만."""

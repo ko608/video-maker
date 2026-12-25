@@ -1030,7 +1030,11 @@ if page == "② 재료 만들기":
                      "모든 영상은 평범한 대화가 아니라 드라마 클라이맥스 장면처럼 — 감정을 실은 말투, 큰 몸동작, 움직이는 카메라(번호마다 적힌 연출 그대로).",
                      *( [f"【인물 고정표 — 옷 색·머리 모양·얼굴 절대 바꾸지 말 것】 {data['cast']}"] if (data.get('cast') or '').strip() else [] ),
                      *( [f"【모든 영상에 똑같이 — 목소리·배경·물건이 바뀌면 안 됨】 {lock_ctx(data, video=True)}"] if lock_ctx(data, video=True) else [] ), ""]
-        if ai.lang_of(data) == "ja":   # 일본어 영상: 맨 앞을 영어로 '일본어로만' — 한국어 문구면 플로우가 한국어로 말해 버림
+        if str(data.get('channel', '')).startswith('oneuli') and fmt != "longform":   # 오늘이 1인 쇼츠: 머리말도 짧게
+            vid_lines = (["Make the clips below in order, each named exactly as its [ ] tag. Each continues from the attached reference image of the same woman. Japanese speech only.", ""]
+                         if ai.lang_of(data) == "ja" else
+                         ["아래 영상들을 차례로 만들어 줘. 이름은 줄 맨 앞 [ ] 안 그대로. 모두 첨부한 기준 그림 속 같은 여성이 이어서 말하는 영상.", ""])
+        elif ai.lang_of(data) == "ja":   # 일본어 영상: 맨 앞을 영어로 '일본어로만' — 한국어 문구면 플로우가 한국어로 말해 버림
             vid_lines = [f"Make the following dialogue clips in order. Name each clip exactly as the [ ] tag at the start of its line (v01, v02 …). "
                          "Everyone is a fictional ordinary person (not a celebrity, resembles no real person). "
                          f"{'Horizontal 16:9' if fmt == 'longform' else 'Vertical 9:16'}, {ai.video_seconds_for()} seconds each, close-up on the speaker's face, bright, ABSOLUTELY NO TEXT or subtitles. "
@@ -1047,7 +1051,9 @@ if page == "② 재료 만들기":
         for c in data["cuts"]:
             if only_missing and cut_file(p, int(c["no"])):
                 continue
-            if c["kind"] == "video" and ai.is_ja(c.get("line")):   # 일본어 대사는 영어 문구로 (한국어 문구면 한국어로 말해 버림)
+            if c["kind"] == "video" and str(data.get('channel', '')).startswith('oneuli') and fmt != "longform":   # 오늘이 1인 쇼츠: 짧은 문구
+                vid_lines.append(f"[{vtag(data, c['no'])}] " + ai.solo_flow(c, seconds=ai.video_seconds_for(), ja=ai.is_ja(c.get("line"))).replace("\n", " / "))
+            elif c["kind"] == "video" and ai.is_ja(c.get("line")):   # 일본어 대사는 영어 문구로 (한국어 문구면 한국어로 말해 버림)
                 vid_lines.append(f"[{vtag(data, c['no'])}] " + ai.flow_video_ja(c, data.get("characters", ""), solo=str(data.get('channel','')).startswith('oneuli'),
                                                                                ratio="horizontal 16:9" if fmt == "longform" else "vertical 9:16").replace("\n", " / "))
             elif c["kind"] == "video":
@@ -1393,7 +1399,10 @@ if page == "② 재료 만들기":
                     c["line"] = _new.strip()
                     save_script(p, data)
                     st.rerun()
-            if c["kind"] == "video":
+            solo_ = str(data.get('channel', '')).startswith('oneuli') and fmt != "longform"
+            if c["kind"] == "video" and solo_:   # 오늘이 1인 쇼츠: 기준 그림이 다 담고 있으니 아주 짧게 (정책 거절 줄이기)
+                flow = ai.solo_flow(c, seconds=ai.video_seconds_for(c.get('line')), ja=ai.is_ja(c.get("line")), ratio="vertical 9:16")
+            elif c["kind"] == "video":
                 # 플로우 영상은 짧게 — 시작 그림이 인물·배경을 이미 담고 있음 (긴 문구는 거절되기 쉬움)
                 if ai.is_ja(c.get("line")):   # 일본어 대사: 한국어 문구면 플로우가 한국어로 말해 버려서 영어 문구로
                     flow = ai.flow_video_ja(c, data.get("characters", ""), solo=str(data.get('channel','')).startswith('oneuli'),
