@@ -210,7 +210,10 @@ def projects():
 
 def load_script(p):
     d = json.loads((p / "script.json").read_text(encoding="utf-8"))
-    ai.CLIP_SEC = int(d.get("video_seconds", 8))   # 오늘이 쇼츠는 대사 영상 10초
+    vs = d.get("video_seconds")
+    if not vs:   # 10초 기능 전에 만든 프로젝트도 채널 설정(오늘이 쇼츠 10초)을 따름
+        vs = ({c_["id"]: c_ for c_ in channels().values()}.get(d.get("channel"), {}) or {}).get("video_seconds", 8)
+    ai.CLIP_SEC = int(vs)
     return ai.clean_upload(d)   # 유튜브가 거부하는 태그 길이·기호 미리 정리
 
 
@@ -818,7 +821,7 @@ if page == "② 재료 만들기":
                         log(f"컷 {no}: 대사 영상 만드는 중 (1~3분)")
                         # 대사·말하는 사람을 맨 앞에 못 박기 (컷마다 대사가 같아지거나 엉뚱한 사람이 말하는 것 방지)
                         two = bool((c.get("line2") or "").strip())
-                        vprompt = (f"DIALOGUE — the ONLY words spoken in this 8-second clip, in {ai.LANG_EN[ai.lang_of(data)]}, exactly once, word for word: "
+                        vprompt = (f"DIALOGUE — the ONLY words spoken in this {ai.video_seconds_for()}-second clip, in {ai.LANG_EN[ai.lang_of(data)]}, exactly once, word for word: "
                                    f"\"{c['line']}\". "
                                    f"SPEAKER: {c.get('speaker_en') or c.get('speaker','')}. "
                                    + (f"Then the other person replies, word for word: \"{c['line2']}\". SECOND SPEAKER: {c.get('speaker2_en') or c.get('speaker2','')}. "
@@ -1030,7 +1033,7 @@ if page == "② 재료 만들기":
         if ai.lang_of(data) == "ja":   # 일본어 영상: 맨 앞을 영어로 '일본어로만' — 한국어 문구면 플로우가 한국어로 말해 버림
             vid_lines = [f"Make the following dialogue clips in order. Name each clip exactly as the [ ] tag at the start of its line (v01, v02 …). "
                          "Everyone is a fictional ordinary person (not a celebrity, resembles no real person). "
-                         f"{'Horizontal 16:9' if fmt == 'longform' else 'Vertical 9:16'}, 8 seconds each, close-up on the speaker's face, bright, ABSOLUTELY NO TEXT or subtitles. "
+                         f"{'Horizontal 16:9' if fmt == 'longform' else 'Vertical 9:16'}, {ai.video_seconds_for()} seconds each, close-up on the speaker's face, bright, ABSOLUTELY NO TEXT or subtitles. "
                          "LANGUAGE: JAPANESE ONLY. Every spoken word in every clip is natural, fluent Japanese (standard Tokyo accent). Do NOT speak Korean. Do NOT translate the lines.",
                          *( [f"CHARACTER / SETTING / VOICE LOCK (identical in every clip): {lock_ctx(data, video=True)}"] if lock_ctx(data, video=True) else [] ), ""]
         only_missing = st.checkbox("그림이 아직 없는 컷만 문구에 넣기 (늘린 새 장면만 만들 때)",
